@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gajanan Sales — CRM</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --cyan: #0284c7;
+      --cyan-bg: #e0f2fe;
+      --orange: #ea580c;
+      --orange-bg: #ffedd5;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+
+    / Centered Full-Screen Login Page /
+    #loginPage {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 100%); padding: 20px;
+    }
+    .login-card {
+      background: var(--surface); width: 100%; max-width: 360px; padding: 32px 24px;
+      border-radius: 18px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); margin: auto;
+    }
+    .login-logo {
+      width: 48px; height: 48px; border-radius: 12px; background: var(--cyan);
+      color: #fff; font-weight: 800; font-size: 18px; display: flex; align-items: center;
+      justify-content: center; margin: 0 auto 14px;
+    }
+    .login-card h2 { margin: 0 0 4px; font-size: 21px; color: var(--navy); text-align: center; }
+    .login-card p { margin: 0 0 20px; font-size: 13px; color: var(--muted); text-align: center; }
+    .err-msg { color: var(--red); font-size: 12px; font-weight: 600; margin-top: 6px; min-height: 16px; text-align: center; }
+    .login-copy { color: rgba(255,255,255,0.75); font-size: 12px; padding-bottom: 10px; text-align: center; }
+
+    / Main App Wrapper /
+    #appShell { display: none; min-height: 100vh; padding-bottom: 84px; }
+
+    / Header /
+    header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; position: sticky; top: 0; z-index: 40;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .brand-name { font-size: 17px; font-weight: 800; color: var(--navy); letter-spacing: -0.3px; }
+    .user-sub { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; text-transform: capitalize; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; }
+
+    .top-right-btns { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+    .hdr-btn {
+      padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--navy); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .hdr-btn.add-user { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .hdr-btn.logout { color: var(--red); background: var(--red-bg); border-color: #fecaca; font-weight: 700; }
+
+    .container { max-width: 760px; margin: 0 auto; padding: 16px; }
+
+    / Page Navigation Bar /
+    .page-nav {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .back-btn {
+      background: var(--navy); color: #fff; border: none; padding: 9px 14px;
+      border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .back-btn.secondary {
+      background: var(--surface); color: var(--navy); border: 1px solid var(--border);
+    }
+    .page-title { font-size: 16px; font-weight: 800; color: var(--navy); margin: 0; }
+
+    / Staff Filter Bar /
+    .filter-bar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 14px; margin-bottom: 14px; display: flex; justify-content: space-between;
+      align-items: center; gap: 10px;
+    }
+    .filter-bar label { margin: 0; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; white-space: nowrap; }
+    .staff-select {
+      padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); font-size: 13px; font-weight: 600; color: var(--navy);
+      min-width: 155px; outline: none; cursor: pointer;
+    }
+
+    .due-strip {
+      background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+      padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: 600;
+      margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+
+    / 4 Colored Boxes /
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .stat-box {
+      border-radius: 16px; padding: 20px 18px; cursor: pointer; transition: transform 0.12s;
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 126px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06); color: #fff;
+    }
+    .stat-box:active { transform: scale(0.98); }
+    .box-cyan { background: linear-gradient(135deg, #0284c7, #0369a1); }
+    .box-orange { background: linear-gradient(135deg, #f97316, #c2410c); }
+    .box-green { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .box-red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+
+    .sb-top { display: flex; justify-content: space-between; align-items: center; }
+    .sb-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+    .sb-num { font-size: 34px; font-weight: 800; margin: 8px 0 2px; }
+    .sb-hint { font-size: 11px; opacity: 0.85; }
+
+    / List View /
+    .list-controls { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .search-input {
+      flex: 1; min-width: 180px; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--surface); font-size: 14px; outline: none;
+    }
+
+    .enq-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; margin-bottom: 10px;
+    }
+
+    / Status-wise Card Colors ONLY inside Total Enquiries List /
+    .enq-card.card-open {
+      background: #fff7ed; border-color: #fed7aa; border-left: 5px solid var(--orange);
+    }
+    .enq-card.card-closed {
+      background: #f0fdf4; border-color: #bbf7d0; border-left: 5px solid var(--green);
+    }
+    .enq-card.card-cancelled {
+      background: #fef2f2; border-color: #fecaca; border-left: 5px solid var(--red);
+    }
+
+    .enq-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .enq-name { font-size: 15px; font-weight: 700; color: var(--navy); }
+    .enq-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .enq-sub b { color: var(--text); }
+
+    .pill { padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .p-open { background: var(--orange-bg); color: var(--orange); }
+    .p-soon { background: var(--cyan-bg); color: var(--cyan); }
+    .p-won { background: var(--green-bg); color: var(--green); }
+    .p-lost { background: var(--red-bg); color: var(--red); }
+
+    .history-box {
+      margin-top: 10px; background: rgba(255, 255, 255, 0.85); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px;
+    }
+    .history-title {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--muted);
+      letter-spacing: 0.4px; margin-bottom: 4px;
+    }
+    .history-line {
+      font-size: 12px; color: #334155; padding: 4px 0; border-bottom: 1px dashed #cbd5e1; line-height: 1.4;
+    }
+    .history-line:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .enq-foot {
+      display: flex; justify-content: space-between; align-items: center; margin-top: 10px;
+      padding-top: 10px; border-top: 1px solid rgba(15, 23, 42, 0.08); flex-wrap: wrap; gap: 8px;
+    }
+    .enq-meta { font-size: 11px; color: var(--muted); }
+    .overdue { color: var(--red); font-weight: 700; }
+
+    .act-group { display: flex; gap: 6px; }
+    .act-btn {
+      padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface);
+      font-size: 12px; font-weight: 600; color: var(--text); text-decoration: none; cursor: pointer;
+    }
+    .act-btn.call { color: var(--cyan); border-color: #bae6fd; background: var(--cyan-bg); }
+    .act-btn.wa { color: var(--green); border-color: #bbf7d0; background: var(--green-bg); }
+    .act-btn.del { color: var(--red); border-color: #fecaca; background: var(--red-bg); }
+
+    / Full-Page Form Card /
+    .form-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .fab-plus {
+      position: fixed; bottom: 22px; right: 22px; width: 58px; height: 58px;
+      border-radius: 50%; background: var(--navy); color: #fff; border: none;
+      font-size: 30px; font-weight: 400; line-height: 1; display: flex; align-items: center;
+      justify-content: center; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.3); cursor: pointer; z-index: 45;
+    }
+
+    .app-footer {
+      text-align: center; font-size: 12px; color: var(--muted); padding: 24px 10px 10px; font-weight: 500;
+    }
+
+    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin: 10px 0 4px; }
+    input, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 14px; color: var(--text); outline: none; margin-bottom: 6px;
+    }
+    input:focus, textarea:focus { border-color: var(--cyan); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+    .chip {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+      font-size: 12px; font-weight: 500; cursor: pointer; background: var(--bg);
+    }
+    .chip.selected { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .primary-btn {
+      width: 100%; padding: 12px; background: var(--navy); color: #fff; border: none;
+      border-radius: 10px; font-size: 14px; font-weight: 700; margin-top: 12px; cursor: pointer;
+    }
+    .primary-btn:disabled { opacity: 0.6; }
+    .empty { text-align: center; padding: 36px 12px; color: var(--muted); font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    td { padding: 8px 4px; border-bottom: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+
+  <!-- CENTERED LOGIN PAGE -->
+  <div id="loginPage">
+    <div class="login-card">
+      <div class="login-logo">GS</div>
+      <h2>Gajanan Sales</h2>
+      <p>Sign in to Enquiry Portal</p>
+      <label>Authorized Email ID</label>
+      <input type="email" id="loginEmailInput" placeholder="e.g. rahul@gmail.com" autocomplete="email" />
+      <label>Security PIN</label>
+      <input type="password" id="loginPinInput" maxlength="6" inputmode="numeric" placeholder="Enter 4-digit PIN" />
+      <div class="err-msg" id="loginErrorMsg"></div>
+      <button type="button" class="primary-btn" id="loginBtn" onclick="fastLogin()">Sign In</button>
+    </div>
+    <div class="login-copy">&copy; Gajanan Sales. All rights reserved.</div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="appShell">
+    <header>
+      <div>
+        <div class="brand-name">Gajanan Sales</div>
+        <div class="user-sub"><span class="status-dot" id="statusDot"></span> <span id="userLabel">Staff</span> &bull; <span id="syncLabel">Live</span></div>
+      </div>
+      <div class="top-right-btns">
+        <button type="button" class="hdr-btn add-user" id="addUserBtn" style="display:none;" onclick="showPage('addUserPage')">Add User</button>
+        <button type="button" class="hdr-btn" onclick="syncNow(false)">Sync</button>
+        <button type="button" class="hdr-btn logout" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- PAGE 1: DASHBOARD -->
+      <div id="dashboardPage" class="app-page">
+        <div class="filter-bar">
+          <label for="dashStaffFilter">Show Enquiries Of:</label>
+          <select id="dashStaffFilter" class="staff-select" onchange="onDashStaffChange()">
+            <option value="">All Staff</option>
+          </select>
+        </div>
+
+        <div class="due-strip" id="dueAlertStrip" style="display:none;" onclick="openCategoryList('due')">
+          <span id="dueAlertText">0 Follow-ups Due Today</span>
+          <span>View &rarr;</span>
+        </div>
+
+        <div class="grid-4">
+          <div class="stat-box box-cyan" onclick="openCategoryList('all')">
+            <div class="sb-top"><span class="sb-title">Total Enquiries</span><span>&rarr;</span></div>
+            <div class="sb-num" id="numTotal">0</div>
+            <div class="sb-hint">Tap to view all</div>
+          </div>
+
+          <div class="stat-box box-orange" onclick="openCategoryList('open')">
+            <div class="sb-top"><span class="sb-title">Open Enquiries</span><span>&rarr;</span></div>
+            <div class="sb-num" id="numOpen">0</div>
+            <div class="sb-hint">Active &amp; follow-up</div>
+          </div>
+
+          <div class="stat-box box-green" onclick="openCategoryList('closed')">
+            <div class="sb-top"><span class="sb-title">Closed Enquiries</span><span>&rarr;</span></div>
+            <div class="sb-num" id="numClosed">0</div>
+            <div class="sb-hint">Sale completed</div>
+          </div>
+
+          <div class="stat-box box-red" onclick="openCategoryList('cancelled')">
+            <div class="sb-top"><span class="sb-title">Cancelled</span><span>&rarr;</span></div>
+            <div class="sb-num" id="numCancelled">0</div>
+            <div class="sb-hint">Not buying</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 2: FULL-PAGE ENQUIRY LIST -->
+      <div id="listPage" class="app-page" style="display:none;">
+        <div class="page-nav">
+          <button type="button" class="back-btn" onclick="showPage('dashboardPage')">&larr; Back to Dashboard</button>
+          <h3 class="page-title" id="listCategoryTitle">Total Enquiries</h3>
+        </div>
+
+        <div class="list-controls">
+          <select id="listStaffFilter" class="staff-select" onchange="onListStaffChange()">
+            <option value="">All Staff</option>
+          </select>
+          <input type="text" class="search-input" id="searchInput" onkeyup="renderList()" placeholder="Search name, phone, product..." />
+        </div>
+
+        <div id="listContainer"></div>
+      </div>
+
+      <!-- PAGE 3: FULL-PAGE ADD / EDIT ENQUIRY FORM -->
+      <div id="enquiryFormPage" class="app-page" style="display:none;">
+        <div class="page-nav">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="back-btn" onclick="showPage('dashboardPage')">&larr; Back to Dashboard</button>
+            <button type="button" class="back-btn secondary" id="backToListBtn" style="display:none;" onclick="showPage('listPage')">&larr; Back to List</button>
+          </div>
+          <h3 class="page-title" id="formPageTitle">Add Enquiry</h3>
+        </div>
+
+        <div class="form-card">
+          <input type="hidden" id="editId" />
+
+          <label>Customer Name *</label>
+          <input type="text" id="custName" placeholder="Full name" />
+
+          <label>Mobile Number *</label>
+          <input type="tel" id="custPhone" maxlength="10" placeholder="10-digit mobile number" />
+
+          <label>Product *</label>
+          <input type="text" id="custProduct" placeholder="e.g. Vivo X300 FE, IFB 10kg" />
+
+          <label>Quoted Rate (Rs.)</label>
+          <input type="number" id="custRate" placeholder="e.g. 44900" />
+
+          <label>Payment Mode</label>
+          <div class="chips" id="payGroup">
+            <div class="chip selected" onclick="selectChip('payGroup', this)">Bajaj Finance EMI</div>
+            <div class="chip" onclick="selectChip('payGroup', this)">Cash</div>
+            <div class="chip" onclick="selectChip('payGroup', this)">Card / UPI</div>
+          </div>
+
+          <label id="remarkLabel">Today's Follow-up Remark</label>
+          <textarea id="custRemark" rows="2" placeholder="Enter customer response..."></textarea>
+
+          <div id="modalHistoryWrap" style="display:none; margin-top:8px;">
+            <label>Previous Follow-up &amp; Status History</label>
+            <div class="history-box" id="modalHistoryList" style="max-height:140px; overflow-y:auto;"></div>
+          </div>
+
+          <label>Next Follow-up Date</label>
+          <input type="date" id="nextDate" />
+
+          <label>Status</label>
+          <div class="chips" id="statusGroup">
+            <div class="chip" onclick="selectChip('statusGroup', this)">Buying Soon</div>
+            <div class="chip selected" onclick="selectChip('statusGroup', this)">Thinking</div>
+            <div class="chip" onclick="selectChip('statusGroup', this)">Sale Done</div>
+            <div class="chip" onclick="selectChip('statusGroup', this)">Not Buying</div>
+          </div>
+
+          <button type="button" class="primary-btn" id="saveBtn" onclick="submitForm()">Save Enquiry</button>
+        </div>
+      </div>
+
+      <!-- PAGE 4: FULL-PAGE ADD USER (ADMIN ONLY) -->
+      <div id="addUserPage" class="app-page" style="display:none;">
+        <div class="page-nav">
+          <button type="button" class="back-btn" onclick="showPage('dashboardPage')">&larr; Back to Dashboard</button>
+          <h3 class="page-title">Add / Manage Users</h3>
+        </div>
+
+        <div class="form-card">
+          <label>Staff Name</label>
+          <input type="text" id="newStaffName" placeholder="e.g. Rohit" />
+          <label>Staff Gmail ID *</label>
+          <input type="email" id="newStaffEmail" placeholder="e.g. rohit@gmail.com" />
+          <label>4-Digit PIN *</label>
+          <input type="text" id="newStaffPin" maxlength="6" inputmode="numeric" placeholder="e.g. 4589" />
+          <button type="button" class="primary-btn" id="addStaffBtn" onclick="addOrUpdateStaff()">Save User</button>
+
+          <div style="margin-top:20px; font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase;">Authorized Users</div>
+          <div id="staffListContainer"><div class="empty">Loading...</div></div>
+        </div>
+      </div>
+
+      <div class="app-footer">&copy; Gajanan Sales. All rights reserved.</div>
+    </div>
+
+    <!-- "+" Floating Button -->
+    <button type="button" class="fab-plus" id="fabPlusBtn" title="Add Enquiry" onclick="openNewEnquiryPage()">+</button>
+  </div>
+
+  <script>
+    // ====== IMPORTANT: फक्त खालील API_URL मध्ये तुमची लिंक टाका ======
+    const API_URL = "https://script.google.com/macros/s/AKfycbzIptBPOtSTeJtm1ESvux-RxUKvcPU6ukWR3LgdujhFaOQsMo_acqvx-Vww0AIYtTer/exec";
+    const ADMIN_EMAIL = "gajananelect@gmail.com";
+    // ===============================================================
+
+    let allRecords = [];
+    let selectedStaff = "";
+    let activeCategory = "all";
+    let cameFromList = false;
+    let currentUser = localStorage.getItem("gs_user_email") || "";
+    let currentPin = localStorage.getItem("gs_user_pin") || "";
+
+    document.getElementById("loginEmailInput").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") document.getElementById("loginPinInput").focus();
+    });
+    document.getElementById("loginPinInput").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") fastLogin();
+    });
+
+    function isAdminUser() {
+      return currentUser.toLowerCase().trim() === ADMIN_EMAIL.toLowerCase().trim();
+    }
+
+    window.onload = function() {
+      if (!currentUser || !currentPin) {
+        showLoginOnly();
+      } else {
+        enterApp();
+        const cached = localStorage.getItem("gs_cached_records");
+        if (cached) {
+          try {
+            allRecords = JSON.parse(cached);
+            populateStaffDropdowns();
+            updateDashboardCounts();
+            syncNow(true);
+            return;
+          } catch (e) {}
+        }
+        syncNow(false);
+      }
+    };
+
+    function showLoginOnly() {
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("loginPage").style.display = "flex";
+      document.getElementById("loginErrorMsg").innerText = "";
+    }
+
+    function enterApp() {
+      document.getElementById("loginPage").style.display = "none";
+      document.getElementById("appShell").style.display = "block";
+      document.getElementById("userLabel").innerText = currentUser.split("@")[0];
+      document.getElementById("addUserBtn").style.display = isAdminUser() ? "inline-block" : "none";
+      showPage("dashboardPage");
+    }
+
+    function showPage(pageId) {
+      if (pageId === "addUserPage" && !isAdminUser()) return;
+
+      document.querySelectorAll(".app-page").forEach(function(p) {
+        p.style.display = "none";
+      });
+      document.getElementById(pageId).style.display = "block";
+
+      const showPlus = (pageId === "dashboardPage" || pageId === "listPage");
+      document.getElementById("fabPlusBtn").style.display = showPlus ? "flex" : "none";
+
+      if (pageId === "dashboardPage") updateDashboardCounts();
+      if (pageId === "listPage") renderList();
+      if (pageId === "addUserPage") loadStaffList();
+      window.scrollTo(0, 0);
+    }
+
+    async function fastLogin() {
+      const email = document.getElementById("loginEmailInput").value.trim().toLowerCase();
+      const pin = document.getElementById("loginPinInput").value.trim();
+      const errEl = document.getElementById("loginErrorMsg");
+      errEl.innerText = "";
+
+      if (!email || !email.includes("@")) {
+        errEl.innerText = "Please enter a valid Email ID.";
+        return;
+      }
+      if (!pin) {
+        errEl.innerText = "Please enter your Security PIN.";
+        return;
+      }
+
+      const btn = document.getElementById("loginBtn");
+      btn.disabled = true;
+      btn.innerText = "Signing in...";
+
+      try {
+        const res = await fetch(API_URL + "?mode=enquiries&userEmail=" + encodeURIComponent(email) + "&userPin=" + encodeURIComponent(pin));
+        const json = await res.json();
+
+        if (json.status === "success") {
+          currentUser = email;
+          currentPin = pin;
+          localStorage.setItem("gs_user_email", currentUser);
+          localStorage.setItem("gs_user_pin", currentPin);
+          allRecords = (json.data || []).reverse();
+          localStorage.setItem("gs_cached_records", JSON.stringify(allRecords));
+          enterApp();
+          populateStaffDropdowns();
+          updateDashboardCounts();
+        } else {
+          errEl.innerText = "Invalid Email ID or Security PIN.";
+        }
+      } catch (err) {
+        errEl.innerText = "Network error. Check API URL.";
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Sign In";
+      }
+    }
+
+    function forceLogout() {
+      localStorage.removeItem("gs_user_email");
+      localStorage.removeItem("gs_user_pin");
+      localStorage.removeItem("gs_cached_records");
+      currentUser = "";
+      currentPin = "";
+      selectedStaff = "";
+      document.getElementById("addUserBtn").style.display = "none";
+      showLoginOnly();
+    }
+
+    function logout() {
+      if (confirm("Logout from Gajanan Sales?")) {
+        forceLogout();
+      }
+    }
+
+    async function syncNow(silent) {
+      const syncEl = document.getElementById("syncLabel");
+      const dotEl = document.getElementById("statusDot");
+      syncEl.innerText = "Syncing...";
+      dotEl.style.background = "#f59e0b";
+
+      try {
+        const res = await fetch(API_URL + "?mode=enquiries&userEmail=" + encodeURIComponent(currentUser) + "&userPin=" + encodeURIComponent(currentPin));
+        const json = await res.json();
+        if (json.status === "error") {
+          forceLogout();
+          return;
+        }
+        allRecords = (json.data || []).reverse();
+        localStorage.setItem("gs_cached_records", JSON.stringify(allRecords));
+        populateStaffDropdowns();
+        updateDashboardCounts();
+        if (document.getElementById("listPage").style.display === "block") renderList();
+        syncEl.innerText = "Live";
+        dotEl.style.background = "#16a34a";
+      } catch (err) {
+        syncEl.innerText = "Offline";
+        dotEl.style.background = "#dc2626";
+      }
+    }
+
+    function populateStaffDropdowns() {
+      const staffSet = new Set();
+      allRecords.forEach(function(r) {
+        const em = String(r.Salesperson || "").toLowerCase().trim();
+        if (em) staffSet.add(em);
+      });
+
+      const optionsHtml = '<option value="">All Staff</option>' +
+        Array.from(staffSet).sort().map(function(em) {
+          const label = em.includes("@") ? em.split("@")[0].toUpperCase() : em;
+          return '<option value="' + em + '">' + label + '</option>';
+        }).join("");
+
+      document.getElementById("dashStaffFilter").innerHTML = optionsHtml;
+      document.getElementById("listStaffFilter").innerHTML = optionsHtml;
+      document.getElementById("dashStaffFilter").value = selectedStaff;
+      document.getElementById("listStaffFilter").value = selectedStaff;
+    }
+
+    function onDashStaffChange() {
+      selectedStaff = document.getElementById("dashStaffFilter").value;
+      document.getElementById("listStaffFilter").value = selectedStaff;
+      updateDashboardCounts();
+    }
+
+    function onListStaffChange() {
+      selectedStaff = document.getElementById("listStaffFilter").value;
+      document.getElementById("dashStaffFilter").value = selectedStaff;
+      updateDashboardCounts();
+      renderList();
+    }
+
+    function formatDateStr(d) {
+      if (!d) return "";
+      const dt = new Date(d);
+      if (isNaN(dt)) return String(d).slice(0, 10);
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function getStaffFilteredRecords() {
+      if (!selectedStaff) return allRecords;
+      return allRecords.filter(function(r) {
+        return String(r.Salesperson || "").toLowerCase().trim() === selectedStaff;
+      });
+    }
+
+    function updateDashboardCounts() {
+      const base = getStaffFilteredRecords();
+      const today = new Date().toISOString().slice(0, 10);
+
+      const total = base.length;
+      const closed = base.filter(function(r) { return r.Status === "Sale Done"; }).length;
+      const cancelled = base.filter(function(r) { return r.Status === "Not Buying"; }).length;
+      const open = total - closed - cancelled;
+
+      const dueToday = base.filter(function(r) {
+        const nf = formatDateStr(r["Next Followup"]);
+        return nf && nf <= today && r.Status !== "Sale Done" && r.Status !== "Not Buying";
+      }).length;
+
+      document.getElementById("numTotal").innerText = total;
+      document.getElementById("numOpen").innerText = open;
+      document.getElementById("numClosed").innerText = closed;
+      document.getElementById("numCancelled").innerText = cancelled;
+
+      const dueStrip = document.getElementById("dueAlertStrip");
+      if (dueToday > 0) {
+        dueStrip.style.display = "flex";
+        document.getElementById("dueAlertText").innerText = dueToday + " Follow-up" + (dueToday > 1 ? "s" : "") + " Due Today";
+      } else {
+        dueStrip.style.display = "none";
+      }
+    }
+
+    function openCategoryList(cat) {
+      activeCategory = cat;
+      const titles = {
+        all: "Total Enquiries",
+        open: "Open Enquiries",
+        closed: "Closed Enquiries",
+        cancelled: "Cancelled Enquiries",
+        due: "Due Today Follow-ups"
+      };
+      document.getElementById("listCategoryTitle").innerText = titles[cat] || "Enquiries";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("listStaffFilter").value = selectedStaff;
+      showPage("listPage");
+    }
+
+    function formatHistoryHtml(rawText) {
+      if (!rawText) return "";
+      const lines = String(rawText).split("\n").filter(function(l) { return l.trim() !== ""; });
+      return '<div class="history-box">' +
+        '<div class="history-title">Follow-up &amp; Status History (' + lines.length + ')</div>' +
+        lines.map(function(line) {
+          return '<div class="history-line">' + line.replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</div>';
+        }).join("") +
+      '</div>';
+    }
+
+    function renderList() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const today = new Date().toISOString().slice(0, 10);
+      const isAdmin = isAdminUser();
+      const base = getStaffFilteredRecords();
+
+      const filtered = base.filter(function(r) {
+        if (activeCategory === "open" && (r.Status === "Sale Done" || r.Status === "Not Buying")) return false;
+        if (activeCategory === "closed" && r.Status !== "Sale Done") return false;
+        if (activeCategory === "cancelled" && r.Status !== "Not Buying") return false;
+        if (activeCategory === "due") {
+          const nf = formatDateStr(r["Next Followup"]);
+          if (!nf || nf > today || r.Status === "Sale Done" || r.Status === "Not Buying") return false;
+        }
+        if (q) {
+          const text = (r["Customer Name"] + " " + r["Mobile Number"] + " " + r.Product + " " + (r["Customer Remark"] || "")).toLowerCase();
+          return text.includes(q);
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        document.getElementById("listContainer").innerHTML = '<div class="empty">No enquiries found in this category.</div>';
+        return;
+      }
+
+      document.getElementById("listContainer").innerHTML = filtered.map(function(r) {
+        const phone = String(r["Mobile Number"] || "").replace(/\s+/g, "");
+        const nf = formatDateStr(r["Next Followup"]);
+        const isOverdue = nf && nf < today && r.Status !== "Sale Done" && r.Status !== "Not Buying";
+        const owner = String(r.Salesperson || "").toLowerCase().trim();
+        const canEdit = isAdmin || (owner && owner === currentUser);
+
+        let pillClass = "p-open";
+        if (r.Status === "Buying Soon") pillClass = "p-soon";
+        else if (r.Status === "Sale Done") pillClass = "p-won";
+        else if (r.Status === "Not Buying") pillClass = "p-lost";
+
+        // Apply status-wise card color ONLY when viewing Total Enquiries ('all')
+        let cardColorClass = "";
+        if (activeCategory === "all") {
+          if (r.Status === "Sale Done") cardColorClass = " card-closed";
+          else if (r.Status === "Not Buying") cardColorClass = " card-cancelled";
+          else cardColorClass = " card-open";
+        }
+
+        const waMsg = encodeURIComponent("Hello " + r["Customer Name"] + ", greetings from Gajanan Sales regarding " + r.Product + ".");
+
+        return '<div class="enq-card' + cardColorClass + '">' +
+          '<div class="enq-head">' +
+            '<div>' +
+              '<div class="enq-name">' + (r["Customer Name"] || "-") + ' &bull; <span style="font-weight:500; color:var(--muted); font-size:13px;">' + phone + '</span></div>' +
+              '<div class="enq-sub"><b>' + (r.Product || "-") + '</b> &bull; Rs. ' + (r["Quoted Rate"] || "-") + ' (' + (r["Payment Mode"] || "-") + ')</div>' +
+            '</div>' +
+            '<span class="pill ' + pillClass + '">' + (r.Status || "Thinking") + '</span>' +
+          '</div>' +
+          formatHistoryHtml(r["Customer Remark"]) +
+          '<div class="enq-foot">' +
+            '<div class="enq-meta">' +
+              '<span class="' + (isOverdue ? 'overdue' : '') + '">Next Follow-up: ' + (nf || "None") + '</span> &bull; ' +
+              '<span style="text-transform:capitalize;">' + (owner ? owner.split("@")[0] : "-") + '</span>' +
+            '</div>' +
+            '<div class="act-group">' +
+              '<a class="act-btn call" href="tel:' + phone + '">Call</a>' +
+              '<a class="act-btn wa" href="https://wa.me/91' + phone + '?text=' + waMsg + '" target="_blank">WhatsApp</a>' +
+              (canEdit ? '<button type="button" class="act-btn" onclick="openEditPage(\'' + r.ID + '\')">Follow-up / Edit</button>' : '') +
+              (isAdmin ? '<button type="button" class="act-btn del" onclick="deleteRecord(\'' + r.ID + '\')">Del</button>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    function selectChip(groupId, el) {
+      document.querySelectorAll("#" + groupId + " .chip").forEach(function(c) { c.classList.remove("selected"); });
+      el.classList.add("selected");
+    }
+
+    function getSelectedChip(groupId) {
+      const el = document.querySelector("#" + groupId + " .chip.selected");
+      return el ? el.innerText : "";
+    }
+
+    function setChipByValue(groupId, val) {
+      document.querySelectorAll("#" + groupId + " .chip").forEach(function(c) {
+        c.classList.toggle("selected", c.innerText === val);
+      });
+    }
+
+    function openNewEnquiryPage() {
+      cameFromList = (document.getElementById("listPage").style.display === "block");
+      document.getElementById("backToListBtn").style.display = cameFromList ? "inline-block" : "none";
+      document.getElementById("formPageTitle").innerText = "Add Enquiry";
+      document.getElementById("editId").value = "";
+      document.getElementById("custName").value = "";
+      document.getElementById("custPhone").value = "";
+      document.getElementById("custProduct").value = "";
+      document.getElementById("custRate").value = "";
+      document.getElementById("custRemark").value = "";
+      document.getElementById("remarkLabel").innerText = "Initial Remark";
+      document.getElementById("modalHistoryWrap").style.display = "none";
+      document.getElementById("nextDate").value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      setChipByValue("payGroup", "Bajaj Finance EMI");
+      setChipByValue("statusGroup", "Thinking");
+      showPage("enquiryFormPage");
+    }
+
+    function openEditPage(id) {
+      const r = allRecords.find(function(item) { return String(item.ID) === String(id); });
+      if (!r) return;
+      cameFromList = true;
+      document.getElementById("backToListBtn").style.display = "inline-block";
+      document.getElementById("formPageTitle").innerText = "Update Follow-up";
+      document.getElementById("editId").value = r.ID;
+      document.getElementById("custName").value = r["Customer Name"] || "";
+      document.getElementById("custPhone").value = r["Mobile Number"] || "";
+      document.getElementById("custProduct").value = r.Product || "";
+      document.getElementById("custRate").value = r["Quoted Rate"] || "";
+      document.getElementById("custRemark").value = "";
+      document.getElementById("remarkLabel").innerText = "Add Today's Follow-up Remark";
+
+      if (r["Customer Remark"]) {
+        document.getElementById("modalHistoryWrap").style.display = "block";
+        const lines = String(r["Customer Remark"]).split("\n").filter(Boolean);
+        document.getElementById("modalHistoryList").innerHTML = lines.map(function(l) {
+          return '<div class="history-line">' + l.replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</div>';
+        }).join("");
+      } else {
+        document.getElementById("modalHistoryWrap").style.display = "none";
+      }
+
+      document.getElementById("nextDate").value = formatDateStr(r["Next Followup"]);
+      setChipByValue("payGroup", r["Payment Mode"] || "Bajaj Finance EMI");
+      setChipByValue("statusGroup", r.Status || "Thinking");
+      showPage("enquiryFormPage");
+    }
+
+    async function submitForm() {
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const product = document.getElementById("custProduct").value.trim();
+      if (!name || !phone || !product) {
+        alert("Please fill Name, Mobile Number, and Product.");
+        return;
+      }
+
+      const btn = document.getElementById("saveBtn");
+      btn.disabled = true;
+      btn.innerText = "Saving...";
+
+      const editId = document.getElementById("editId").value;
+      const newRemarkText = document.getElementById("custRemark").value.trim();
+      const newStatus = getSelectedChip("statusGroup");
+
+      const payload = {
+        action: editId ? "edit" : "add",
+        ID: editId,
+        userEmail: currentUser,
+        userPin: currentPin,
+        "Customer Name": name,
+        "Mobile Number": phone,
+        Product: product,
+        "Quoted Rate": document.getElementById("custRate").value,
+        "Payment Mode": getSelectedChip("payGroup"),
+        "Customer Remark": newRemarkText,
+        "Next Followup": document.getElementById("nextDate").value,
+        Status: newStatus
+      };
+
+      try {
+        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+        const json = await res.json();
+        if (json.status === "success") {
+          payload["Customer Remark"] = json.fullHistory || newRemarkText;
+          if (!editId) {
+            payload.ID = json.id;
+            payload.Date = json.date;
+            payload.Salesperson = currentUser;
+            allRecords.unshift(payload);
+          } else {
+            const idx = allRecords.findIndex(function(item) { return String(item.ID) === String(editId); });
+            if (idx !== -1) {
+              payload.ID = json.id || editId;
+              allRecords[idx] = Object.assign({}, allRecords[idx], payload);
+            }
+          }
+          localStorage.setItem("gs_cached_records", JSON.stringify(allRecords));
+          populateStaffDropdowns();
+          updateDashboardCounts();
+          showPage(cameFromList ? "listPage" : "dashboardPage");
+        } else {
+          alert(json.message);
+        }
+      } catch (err) {
+        alert("Error saving enquiry. Please try again.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Save Enquiry";
+      }
+    }
+
+    async function deleteRecord(id) {
+      if (!isAdminUser()) return;
+      if (!confirm("Delete this enquiry permanently?")) return;
+      const backup = allRecords.slice();
+      allRecords = allRecords.filter(function(r) { return String(r.ID) !== String(id); });
+      localStorage.setItem("gs_cached_records", JSON.stringify(allRecords));
+      updateDashboardCounts();
+      renderList();
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "delete", ID: id, userEmail: currentUser, userPin: currentPin })
+        });
+        const json = await res.json();
+        if (json.status !== "success") {
+          alert(json.message);
+          allRecords = backup;
+          updateDashboardCounts();
+          renderList();
+        }
+      } catch (err) {
+        alert("Error deleting record.");
+        allRecords = backup;
+        updateDashboardCounts();
+        renderList();
+      }
+    }
+
+    async function loadStaffList() {
+      if (!isAdminUser()) return;
+      document.getElementById("staffListContainer").innerHTML = '<div class="empty">Loading users...</div>';
+      try {
+        const res = await fetch(API_URL + "?mode=staff&userEmail=" + encodeURIComponent(currentUser) + "&userPin=" + encodeURIComponent(currentPin));
+        const json = await res.json();
+        if (json.status !== "success") {
+          document.getElementById("staffListContainer").innerHTML = '<div class="empty">' + json.message + '</div>';
+          return;
+        }
+        const admin = ADMIN_EMAIL.toLowerCase().trim();
+        document.getElementById("staffListContainer").innerHTML = '<table><tbody>' + json.staff.map(function(s) {
+          const isSelf = String(s.email).toLowerCase().trim() === admin;
+          return '<tr>' +
+            '<td><b>' + (s.name || s.email.split("@")[0]) + '</b>' + (isSelf ? ' (Admin)' : '') + '<br><span style="font-size:11px; color:var(--muted);">' + s.email + ' &bull; PIN: ' + s.pin + '</span></td>' +
+            '<td style="text-align:right;">' + (!isSelf ? '<button type="button" class="act-btn del" onclick="removeStaff(\'' + s.email + '\')">Remove</button>' : '') + '</td>' +
+          '</tr>';
+        }).join("") + '</tbody></table>';
+      } catch (err) {
+        document.getElementById("staffListContainer").innerHTML = '<div class="empty">Unable to load users.</div>';
+      }
+    }
+
+    async function addOrUpdateStaff() {
+      if (!isAdminUser()) return;
+      const staffName = document.getElementById("newStaffName").value.trim();
+      const staffEmail = document.getElementById("newStaffEmail").value.trim().toLowerCase();
+      const staffPin = document.getElementById("newStaffPin").value.trim();
+      if (!staffEmail || !staffEmail.includes("@") || !staffPin) {
+        alert("Please enter valid Email and PIN.");
+        return;
+      }
+
+      const btn = document.getElementById("addStaffBtn");
+      btn.disabled = true;
+      btn.innerText = "Saving...";
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "addStaff",
+            userEmail: currentUser,
+            userPin: currentPin,
+            staffName: staffName,
+            staffEmail: staffEmail,
+            staffPin: staffPin
+          })
+        });
+        const json = await res.json();
+        alert(json.message);
+        if (json.status === "success") {
+          document.getElementById("newStaffName").value = "";
+          document.getElementById("newStaffEmail").value = "";
+          document.getElementById("newStaffPin").value = "";
+          loadStaffList();
+        }
+      } catch (err) {
+        alert("Error saving user.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Save User";
+      }
+    }
+
+    async function removeStaff(email) {
+      if (!isAdminUser()) return;
+      if (!confirm("Remove " + email + "?")) return;
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "removeStaff", userEmail: currentUser, userPin: currentPin, staffEmail: email })
+        });
+        const json = await res.json();
+        alert(json.message);
+        if (json.status === "success") loadStaffList();
+      } catch (err) {
+        alert("Error removing user.");
+      }
+    }
+  </script>
+</body>
+</html>
