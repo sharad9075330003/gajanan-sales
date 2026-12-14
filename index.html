@@ -22,13 +22,14 @@
       --red-bg: #fee2e2;
     }
     * { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+    html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
 
-    / Centered Full-Screen Login Page /
+    /* Centered Full-Screen Login Page */
     #loginPage {
-      position: fixed; inset: 0; z-index: 200;
+      position: fixed; inset: 0; z-index: 9999;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 100%); padding: 20px;
+      overflow-y: auto;
     }
     .login-card {
       background: var(--surface); width: 100%; max-width: 360px; padding: 32px 24px;
@@ -41,33 +42,39 @@
     }
     .login-card h2 { margin: 0 0 4px; font-size: 21px; color: var(--navy); text-align: center; }
     .login-card p { margin: 0 0 20px; font-size: 13px; color: var(--muted); text-align: center; }
-    .err-msg { color: var(--red); font-size: 12px; font-weight: 600; margin-top: 6px; min-height: 16px; text-align: center; }
-    .login-copy { color: rgba(255,255,255,0.75); font-size: 12px; padding-bottom: 10px; text-align: center; }
+    .err-msg { color: var(--red); font-size: 12px; font-weight: 600; margin-top: 8px; min-height: 18px; text-align: center; }
+    .login-copy { color: rgba(255,255,255,0.75); font-size: 12px; padding-top: 14px; text-align: center; }
 
-    / Main App Wrapper /
-    #appShell { display: none; min-height: 100vh; padding-bottom: 84px; }
+    /* Main App Wrapper */
+    #appShell { min-height: 100vh; padding-bottom: 84px; }
 
-    / Header /
+    /* Header */
     header {
       background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 12px 14px; position: sticky; top: 0; z-index: 40;
-      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 10px 16px; position: sticky; top: 0; z-index: 40;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .brand-name { font-size: 16px; font-weight: 800; color: var(--navy); letter-spacing: -0.3px; }
+    .brand-name { font-size: 17px; font-weight: 800; color: var(--navy); letter-spacing: -0.3px; }
     .user-sub { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; margin-top: 2px; text-transform: capitalize; }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; }
 
-    .top-right-btns { display: flex; align-items: center; gap: 5px; margin-left: auto; flex-wrap: wrap; }
+    .top-right-btns { display: flex; align-items: center; gap: 8px; margin-left: auto; }
     .hdr-btn {
-      padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--navy); font-size: 11px; font-weight: 600; cursor: pointer;
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--navy); font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .hdr-btn.manage-user { background: var(--navy); color: #fff; border-color: var(--navy); }
-    .hdr-btn.logout { color: var(--red); background: var(--red-bg); border-color: #fecaca; font-weight: 700; }
+
+    .profile-trigger {
+      width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--cyan);
+      background: var(--cyan-bg); color: var(--cyan); font-weight: 800; font-size: 15px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      overflow: hidden; padding: 0;
+    }
+    .profile-trigger img { width: 100%; height: 100%; object-fit: cover; }
 
     .container { max-width: 760px; margin: 0 auto; padding: 16px; }
 
-    / Page Navigation Bar /
     .page-nav {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       margin-bottom: 14px; flex-wrap: wrap;
@@ -81,10 +88,9 @@
     }
     .page-title { font-size: 16px; font-weight: 800; color: var(--navy); margin: 0; }
 
-    / Staff Filter Bar /
     .filter-bar {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 14px; margin-bottom: 14px; display: flex; justify-content: space-between;
+      padding: 10px 14px; margin-bottom: 12px; display: flex; justify-content: space-between;
       align-items: center; gap: 10px;
     }
     .filter-bar label { margin: 0; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; white-space: nowrap; }
@@ -97,10 +103,14 @@
     .due-strip {
       background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
       padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: 600;
-      margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+      margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .neglected-strip {
+      background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;
+      padding: 11px 14px; border-radius: 12px; font-size: 12px; font-weight: 700;
+      margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
     }
 
-    / 4 Colored Boxes /
     .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .stat-box {
       border-radius: 16px; padding: 20px 18px; cursor: pointer; transition: transform 0.12s;
@@ -118,7 +128,17 @@
     .sb-num { font-size: 34px; font-weight: 800; margin: 8px 0 2px; }
     .sb-hint { font-size: 11px; opacity: 0.85; }
 
-    / List View /
+    .monitor-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-top: 14px;
+    }
+    .monitor-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .monitor-head h4 { margin: 0; font-size: 13px; font-weight: 800; color: var(--navy); text-transform: uppercase; }
+    .monitor-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .monitor-table th { text-align: left; color: var(--muted); font-size: 11px; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+    .monitor-table td { padding: 8px 4px; border-bottom: 1px solid var(--border); }
+    .monitor-table tr:last-child td { border-bottom: none; }
+
     .list-controls { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .search-input {
       flex: 1; min-width: 180px; padding: 10px 12px; border: 1px solid var(--border);
@@ -129,15 +149,9 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
       padding: 14px 16px; margin-bottom: 10px;
     }
-    .enq-card.card-open {
-      background: #fff7ed; border-color: #fed7aa; border-left: 5px solid var(--orange);
-    }
-    .enq-card.card-closed {
-      background: #f0fdf4; border-color: #bbf7d0; border-left: 5px solid var(--green);
-    }
-    .enq-card.card-cancelled {
-      background: #fef2f2; border-color: #fecaca; border-left: 5px solid var(--red);
-    }
+    .enq-card.card-open { background: #fff7ed; border-color: #fed7aa; border-left: 5px solid var(--orange); }
+    .enq-card.card-closed { background: #f0fdf4; border-color: #bbf7d0; border-left: 5px solid var(--green); }
+    .enq-card.card-cancelled { background: #fef2f2; border-color: #fecaca; border-left: 5px solid var(--red); }
 
     .enq-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .enq-name { font-size: 15px; font-weight: 700; color: var(--navy); }
@@ -154,13 +168,8 @@
       margin-top: 10px; background: rgba(255, 255, 255, 0.85); border: 1px solid var(--border);
       border-radius: 8px; padding: 8px 10px;
     }
-    .history-title {
-      font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--muted);
-      letter-spacing: 0.4px; margin-bottom: 4px;
-    }
-    .history-line {
-      font-size: 12px; color: #334155; padding: 4px 0; border-bottom: 1px dashed #cbd5e1; line-height: 1.4;
-    }
+    .history-title { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.4px; margin-bottom: 4px; }
+    .history-line { font-size: 12px; color: #334155; padding: 4px 0; border-bottom: 1px dashed #cbd5e1; line-height: 1.4; }
     .history-line:last-child { border-bottom: none; padding-bottom: 0; }
 
     .enq-foot {
@@ -181,10 +190,23 @@
     .act-btn.disable { color: var(--orange); border-color: #fed7aa; background: var(--orange-bg); }
     .act-btn.del { color: var(--red); border-color: #fecaca; background: var(--red-bg); }
 
-    / Full-Page Form Card /
     .form-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       padding: 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); margin-bottom: 14px;
+    }
+
+    .profile-hero { text-align: center; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .avatar-large {
+      width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 10px;
+      background: var(--cyan-bg); color: var(--cyan); border: 3px solid var(--cyan);
+      font-size: 32px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .avatar-large img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-btn {
+      display: inline-block; padding: 6px 14px; border-radius: 20px; background: var(--bg);
+      border: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--navy);
+      cursor: pointer; margin-top: 4px;
     }
 
     .fab-plus {
@@ -194,14 +216,12 @@
       justify-content: center; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.3); cursor: pointer; z-index: 45;
     }
 
-    .app-footer {
-      text-align: center; font-size: 12px; color: var(--muted); padding: 24px 10px 10px; font-weight: 500;
-    }
+    .app-footer { text-align: center; font-size: 12px; color: var(--muted); padding: 24px 10px 10px; font-weight: 500; }
 
     label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin: 10px 0 4px; }
-    input, textarea {
+    input, textarea, select.form-select {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
-      font-size: 14px; color: var(--text); outline: none; margin-bottom: 6px;
+      font-size: 14px; color: var(--text); outline: none; margin-bottom: 6px; background: #fff;
     }
     input:focus, textarea:focus { border-color: var(--cyan); }
 
@@ -215,6 +235,10 @@
     .primary-btn {
       width: 100%; padding: 12px; background: var(--navy); color: #fff; border: none;
       border-radius: 10px; font-size: 14px; font-weight: 700; margin-top: 12px; cursor: pointer;
+    }
+    .danger-btn {
+      width: 100%; padding: 12px; background: var(--red-bg); color: var(--red); border: 1px solid #fecaca;
+      border-radius: 10px; font-size: 14px; font-weight: 700; margin-top: 10px; cursor: pointer;
     }
     .primary-btn:disabled { opacity: 0.6; }
     .empty { text-align: center; padding: 30px 12px; color: var(--muted); font-size: 13px; }
@@ -240,19 +264,22 @@
     <div class="login-copy">&copy; Gajanan Sales. All rights reserved.</div>
   </div>
 
-  <!-- MAIN APP SHELL -->
-  <div id="appShell">
+  <!-- MAIN APP SHELL (Strictly hidden until logged in) -->
+  <div id="appShell" style="display:none;" hidden>
     <header>
       <div>
         <div class="brand-name">Gajanan Sales</div>
-        <div class="user-sub"><span class="status-dot" id="statusDot"></span> <span id="userLabel">Staff</span> &bull; <span id="syncLabel">Live</span></div>
+        <div class="user-sub">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="userLabel">Staff</span> &bull;
+          <span id="roleBadge" style="font-weight:700; color:var(--cyan);">Staff</span> &bull;
+          <span id="syncLabel">Live</span>
+        </div>
       </div>
       <div class="top-right-btns">
-        <!-- Admin-only Manage User button -->
         <button type="button" class="hdr-btn manage-user" id="manageUserBtn" style="display:none;" onclick="showPage('manageUserPage')">Manage User</button>
-        <button type="button" class="hdr-btn" onclick="openChangePinPage()">Change PIN</button>
         <button type="button" class="hdr-btn" onclick="syncNow(false)">Sync</button>
-        <button type="button" class="hdr-btn logout" onclick="logout()">Logout</button>
+        <button type="button" class="profile-trigger" id="headerAvatarBtn" title="Profile & Settings" onclick="openProfilePage()">S</button>
       </div>
     </header>
 
@@ -264,6 +291,11 @@
           <select id="dashStaffFilter" class="staff-select" onchange="onDashStaffChange()">
             <option value="">All Staff</option>
           </select>
+        </div>
+
+        <div class="neglected-strip" id="neglectedAlertStrip" style="display:none;" onclick="openCategoryList('neglected')">
+          <span id="neglectedAlertText">0 Enquiries Not Called in 2+ Days!</span>
+          <span>Check Now &rarr;</span>
         </div>
 
         <div class="due-strip" id="dueAlertStrip" style="display:none;" onclick="openCategoryList('due')">
@@ -294,6 +326,28 @@
             <div class="sb-top"><span class="sb-title">Cancelled</span><span>&rarr;</span></div>
             <div class="sb-num" id="numCancelled">0</div>
             <div class="sb-hint">Not buying</div>
+          </div>
+        </div>
+
+        <div class="monitor-card" id="managerMonitorBox" style="display:none;">
+          <div class="monitor-head">
+            <h4>Staff Activity Monitor</h4>
+            <span style="font-size:11px; color:var(--muted);">Tap row to filter</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="monitor-table">
+              <thead>
+                <tr>
+                  <th>Staff</th>
+                  <th>Total</th>
+                  <th style="color:var(--green);">Closed</th>
+                  <th style="color:var(--orange);">Open</th>
+                  <th style="color:var(--red);">2d+ Pending</th>
+                  <th>Last Active</th>
+                </tr>
+              </thead>
+              <tbody id="monitorTableBody"></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -370,7 +424,7 @@
         </div>
       </div>
 
-      <!-- PAGE 4: FULL-PAGE MANAGE USER (ADD + ENABLE / DISABLE + REMOVE) -->
+      <!-- PAGE 4: FULL-PAGE MANAGE USER (ADMIN ONLY) -->
       <div id="manageUserPage" class="app-page" style="display:none;">
         <div class="page-nav">
           <button type="button" class="back-btn" onclick="showPage('dashboardPage')">&larr; Back to Dashboard</button>
@@ -378,13 +432,18 @@
         </div>
 
         <div class="form-card">
-          <div style="font-size:13px; font-weight:700; color:var(--navy); margin-bottom:6px;">Add New User / Reset PIN</div>
+          <div style="font-size:13px; font-weight:700; color:var(--navy); margin-bottom:6px;">Add New User / Assign Role</div>
           <label>Staff Name</label>
           <input type="text" id="newStaffName" placeholder="e.g. Rohit" />
           <label>Staff Gmail ID *</label>
           <input type="email" id="newStaffEmail" placeholder="e.g. rohit@gmail.com" />
           <label>4-Digit PIN *</label>
           <input type="text" id="newStaffPin" maxlength="6" inputmode="numeric" placeholder="e.g. 4589" />
+          <label>Role / Access Level *</label>
+          <select id="newStaffRole" class="form-select">
+            <option value="Staff">Staff (Own entries only)</option>
+            <option value="Manager">Manager (Monitor all + Edit all + 2-day Alerts)</option>
+          </select>
           <button type="button" class="primary-btn" id="addStaffBtn" onclick="addOrUpdateStaff()">Save User</button>
         </div>
 
@@ -394,18 +453,28 @@
         </div>
       </div>
 
-      <!-- PAGE 5: FULL-PAGE SELF CHANGE PIN -->
-      <div id="changePinPage" class="app-page" style="display:none;">
+      <!-- PAGE 5: USER PROFILE PAGE -->
+      <div id="profilePage" class="app-page" style="display:none;">
         <div class="page-nav">
           <button type="button" class="back-btn" onclick="showPage('dashboardPage')">&larr; Back to Dashboard</button>
-          <h3 class="page-title">Change My PIN</h3>
+          <h3 class="page-title">My Profile</h3>
         </div>
 
         <div class="form-card">
-          <p style="font-size:13px; color:var(--muted); margin-top:0;">Logged in as: <b id="pinChangeEmailLabel" style="color:var(--navy);"></b></p>
+          <div class="profile-hero">
+            <div class="avatar-large" id="profileAvatarPreview">S</div>
+            <div style="font-size:17px; font-weight:800; color:var(--navy); text-transform:capitalize;" id="profileNameDisplay">Staff</div>
+            <div style="font-size:12px; color:var(--muted); margin:2px 0 8px;" id="profileEmailDisplay">email@gmail.com</div>
+            <span class="pill p-soon" id="profileRoleDisplay">Staff</span>
+            <div style="margin-top:10px;">
+              <label for="profilePicInput" class="photo-btn">Upload Profile Photo</label>
+              <input type="file" id="profilePicInput" accept="image/*" style="display:none;" onchange="handleProfilePhotoUpload(event)" />
+            </div>
+          </div>
 
+          <div style="font-size:13px; font-weight:700; color:var(--navy); margin-bottom:6px;">Change Security PIN</div>
           <label>Current PIN *</label>
-          <input type="password" id="oldPinInput" maxlength="6" inputmode="numeric" placeholder="Enter your current PIN" />
+          <input type="password" id="oldPinInput" maxlength="6" inputmode="numeric" placeholder="Enter current PIN" />
 
           <label>New PIN (4 to 6 Digits) *</label>
           <input type="password" id="newPinInput" maxlength="6" inputmode="numeric" placeholder="Enter new PIN" />
@@ -414,19 +483,19 @@
           <input type="password" id="confirmPinInput" maxlength="6" inputmode="numeric" placeholder="Re-enter new PIN" />
 
           <button type="button" class="primary-btn" id="updatePinBtn" onclick="submitPinChange()">Update My PIN</button>
+          <button type="button" class="danger-btn" onclick="logout()">Logout from Account</button>
         </div>
       </div>
 
       <div class="app-footer">&copy; Gajanan Sales. All rights reserved.</div>
     </div>
 
-    <!-- "+" Floating Button -->
     <button type="button" class="fab-plus" id="fabPlusBtn" title="Add Enquiry" onclick="openNewEnquiryPage()">+</button>
   </div>
 
   <script>
     // ====== IMPORTANT: फक्त खालील API_URL मध्ये तुमची लिंक टाका ======
-    const API_URL = "https://script.google.com/macros/s/AKfycbxoaiRnrj-prtj0x_vHK3BwCZMqlGGhDxbyHluqEINm_SMyD8gdR_34vtyq5GkB49oC/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbypuOE3y6CCSX94pge8xpFMUWW1WLyG9MpBxKe12F43XfXvKEqRGEl50y09khQIC9oG/exec";
     const ADMIN_EMAIL = "gajananelect@gmail.com";
     // ===============================================================
 
@@ -436,6 +505,7 @@
     let cameFromList = false;
     let currentUser = localStorage.getItem("gs_user_email") || "";
     let currentPin = localStorage.getItem("gs_user_pin") || "";
+    let currentRole = localStorage.getItem("gs_user_role") || "Staff";
 
     document.getElementById("loginEmailInput").addEventListener("keypress", function(e) {
       if (e.key === "Enter") document.getElementById("loginPinInput").focus();
@@ -445,7 +515,11 @@
     });
 
     function isAdminUser() {
-      return currentUser.toLowerCase().trim() === ADMIN_EMAIL.toLowerCase().trim();
+      return currentUser.toLowerCase().trim() === ADMIN_EMAIL.toLowerCase().trim() || currentRole === "Admin";
+    }
+
+    function isManagerOrAdmin() {
+      return isAdminUser() || currentRole === "Manager";
     }
 
     window.onload = function() {
@@ -458,7 +532,7 @@
           try {
             allRecords = JSON.parse(cached);
             populateStaffDropdowns();
-            updateDashboardCounts();
+            updateDashboardUI();
             syncNow(true);
             return;
           } catch (e) {}
@@ -468,16 +542,66 @@
     };
 
     function showLoginOnly() {
-      document.getElementById("appShell").style.display = "none";
+      const appEl = document.getElementById("appShell");
+      appEl.style.display = "none";
+      appEl.setAttribute("hidden", "true");
       document.getElementById("loginPage").style.display = "flex";
       document.getElementById("loginErrorMsg").innerText = "";
     }
 
+    function renderUserAvatars() {
+      const nameStr = currentUser ? currentUser.split("@")[0] : "U";
+      const initial = nameStr.charAt(0).toUpperCase();
+      const savedPic = localStorage.getItem("gs_avatar_" + currentUser);
+
+      const headerBtn = document.getElementById("headerAvatarBtn");
+      const previewBox = document.getElementById("profileAvatarPreview");
+
+      if (savedPic) {
+        headerBtn.innerHTML = '<img src="' + savedPic + '" alt="Profile" />';
+        previewBox.innerHTML = '<img src="' + savedPic + '" alt="Profile" />';
+      } else {
+        headerBtn.innerText = initial;
+        previewBox.innerText = initial;
+      }
+    }
+
+    function handleProfilePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const size = 180;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.8);
+          localStorage.setItem("gs_avatar_" + currentUser, compressedDataUrl);
+          renderUserAvatars();
+          alert("Profile photo updated!");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function enterApp() {
       document.getElementById("loginPage").style.display = "none";
-      document.getElementById("appShell").style.display = "block";
+      const appEl = document.getElementById("appShell");
+      appEl.removeAttribute("hidden");
+      appEl.style.display = "block";
       document.getElementById("userLabel").innerText = currentUser.split("@")[0];
+      document.getElementById("roleBadge").innerText = isAdminUser() ? "Admin" : currentRole;
       document.getElementById("manageUserBtn").style.display = isAdminUser() ? "inline-block" : "none";
+      document.getElementById("managerMonitorBox").style.display = isManagerOrAdmin() ? "block" : "none";
+      renderUserAvatars();
       showPage("dashboardPage");
     }
 
@@ -492,18 +616,21 @@
       const showPlus = (pageId === "dashboardPage" || pageId === "listPage");
       document.getElementById("fabPlusBtn").style.display = showPlus ? "flex" : "none";
 
-      if (pageId === "dashboardPage") updateDashboardCounts();
+      if (pageId === "dashboardPage") updateDashboardUI();
       if (pageId === "listPage") renderList();
       if (pageId === "manageUserPage") loadStaffList();
       window.scrollTo(0, 0);
     }
 
-    function openChangePinPage() {
-      document.getElementById("pinChangeEmailLabel").innerText = currentUser;
+    function openProfilePage() {
+      document.getElementById("profileNameDisplay").innerText = currentUser.split("@")[0];
+      document.getElementById("profileEmailDisplay").innerText = currentUser;
+      document.getElementById("profileRoleDisplay").innerText = isAdminUser() ? "Admin" : currentRole;
       document.getElementById("oldPinInput").value = "";
       document.getElementById("newPinInput").value = "";
       document.getElementById("confirmPinInput").value = "";
-      showPage("changePinPage");
+      renderUserAvatars();
+      showPage("profilePage");
     }
 
     async function submitPinChange() {
@@ -563,6 +690,10 @@
       const errEl = document.getElementById("loginErrorMsg");
       errEl.innerText = "";
 
+      if (!API_URL || API_URL.indexOf("http") !== 0) {
+        errEl.innerText = "Please paste your Google Apps Script Web App URL in API_URL.";
+        return;
+      }
       if (!email || !email.includes("@")) {
         errEl.innerText = "Please enter a valid Email ID.";
         return;
@@ -583,18 +714,20 @@
         if (json.status === "success") {
           currentUser = email;
           currentPin = pin;
+          currentRole = json.role || (email === ADMIN_EMAIL.toLowerCase().trim() ? "Admin" : "Staff");
           localStorage.setItem("gs_user_email", currentUser);
           localStorage.setItem("gs_user_pin", currentPin);
+          localStorage.setItem("gs_user_role", currentRole);
           allRecords = (json.data || []).reverse();
           localStorage.setItem("gs_cached_records", JSON.stringify(allRecords));
           enterApp();
           populateStaffDropdowns();
-          updateDashboardCounts();
+          updateDashboardUI();
         } else {
           errEl.innerText = json.message || "Invalid Email ID or Security PIN.";
         }
       } catch (err) {
-        errEl.innerText = "Network error. Check API URL.";
+        errEl.innerText = "Connection failed. Check API URL & New Deployment.";
       } finally {
         btn.disabled = false;
         btn.innerText = "Sign In";
@@ -604,9 +737,11 @@
     function forceLogout() {
       localStorage.removeItem("gs_user_email");
       localStorage.removeItem("gs_user_pin");
+      localStorage.removeItem("gs_user_role");
       localStorage.removeItem("gs_cached_records");
       currentUser = "";
       currentPin = "";
+      currentRole = "Staff";
       selectedStaff = "";
       document.getElementById("manageUserBtn").style.display = "none";
       showLoginOnly();
@@ -632,10 +767,16 @@
           forceLogout();
           return;
         }
+        if (json.role) {
+          currentRole = json.role;
+          localStorage.setItem("gs_user_role", currentRole);
+          document.getElementById("roleBadge").innerText = isAdminUser() ? "Admin" : currentRole;
+          document.getElementById("managerMonitorBox").style.display = isManagerOrAdmin() ? "block" : "none";
+        }
         allRecords = (json.data || []).reverse();
         localStorage.setItem("gs_cached_records", JSON.stringify(allRecords));
         populateStaffDropdowns();
-        updateDashboardCounts();
+        updateDashboardUI();
         if (document.getElementById("listPage").style.display === "block") renderList();
         syncEl.innerText = "Live";
         dotEl.style.background = "#16a34a";
@@ -667,13 +808,13 @@
     function onDashStaffChange() {
       selectedStaff = document.getElementById("dashStaffFilter").value;
       document.getElementById("listStaffFilter").value = selectedStaff;
-      updateDashboardCounts();
+      updateDashboardUI();
     }
 
     function onListStaffChange() {
       selectedStaff = document.getElementById("listStaffFilter").value;
       document.getElementById("dashStaffFilter").value = selectedStaff;
-      updateDashboardCounts();
+      updateDashboardUI();
       renderList();
     }
 
@@ -684,6 +825,27 @@
       return dt.toISOString().slice(0, 10);
     }
 
+    function getLastTouchTimestamp(r) {
+      const hist = String(r["Customer Remark"] || "");
+      const m = hist.match(/\[(\d{2}-[A-Za-z]{3}-\d{4}\s+\d{2}:\d{2}\s+[AP]M)/);
+      if (m && m[1]) {
+        const parsed = Date.parse(m[1].replace(/-/g, " "));
+        if (!isNaN(parsed)) return parsed;
+      }
+      if (r.Date) {
+        const dParsed = Date.parse(String(r.Date));
+        if (!isNaN(dParsed)) return dParsed;
+      }
+      return Date.now();
+    }
+
+    function isNeglected2Days(r) {
+      if (r.Status === "Sale Done" || r.Status === "Not Buying") return false;
+      const lastTouch = getLastTouchTimestamp(r);
+      const twoDaysMs = 2 * 24 * 60 * 60 * 1000;
+      return (Date.now() - lastTouch) >= twoDaysMs;
+    }
+
     function getStaffFilteredRecords() {
       if (!selectedStaff) return allRecords;
       return allRecords.filter(function(r) {
@@ -691,7 +853,7 @@
       });
     }
 
-    function updateDashboardCounts() {
+    function updateDashboardUI() {
       const base = getStaffFilteredRecords();
       const today = new Date().toISOString().slice(0, 10);
 
@@ -705,10 +867,20 @@
         return nf && nf <= today && r.Status !== "Sale Done" && r.Status !== "Not Buying";
       }).length;
 
+      const neglectedCount = base.filter(isNeglected2Days).length;
+
       document.getElementById("numTotal").innerText = total;
       document.getElementById("numOpen").innerText = open;
       document.getElementById("numClosed").innerText = closed;
       document.getElementById("numCancelled").innerText = cancelled;
+
+      const negStrip = document.getElementById("neglectedAlertStrip");
+      if (isManagerOrAdmin() && neglectedCount > 0) {
+        negStrip.style.display = "flex";
+        document.getElementById("neglectedAlertText").innerText = neglectedCount + " Customer" + (neglectedCount > 1 ? "s" : "") + " Not Called in 2+ Days!";
+      } else {
+        negStrip.style.display = "none";
+      }
 
       const dueStrip = document.getElementById("dueAlertStrip");
       if (dueToday > 0) {
@@ -717,6 +889,54 @@
       } else {
         dueStrip.style.display = "none";
       }
+
+      if (isManagerOrAdmin()) {
+        renderManagerMonitor();
+      }
+    }
+
+    function renderManagerMonitor() {
+      const map = {};
+      allRecords.forEach(function(r) {
+        const em = String(r.Salesperson || "unknown").toLowerCase().trim();
+        if (!map[em]) {
+          map[em] = { email: em, total: 0, closed: 0, open: 0, neglected: 0, lastTouch: 0 };
+        }
+        map[em].total++;
+        if (r.Status === "Sale Done") map[em].closed++;
+        else if (r.Status !== "Not Buying") map[em].open++;
+        if (isNeglected2Days(r)) map[em].neglected++;
+
+        const ts = getLastTouchTimestamp(r);
+        if (ts > map[em].lastTouch) map[em].lastTouch = ts;
+      });
+
+      const list = Object.values(map).sort(function(a, b) { return b.total - a.total; });
+      const tbody = document.getElementById("monitorTableBody");
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted);">No activity yet</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(function(s) {
+        const name = s.email.includes("@") ? s.email.split("@")[0] : s.email;
+        const lastDate = s.lastTouch ? new Date(s.lastTouch).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) : "-";
+        return '<tr style="cursor:pointer;" onclick="filterStaffFromMonitor(\'' + s.email + '\')">' +
+          '<td style="font-weight:700; text-transform:capitalize;">' + name + '</td>' +
+          '<td style="font-weight:700;">' + s.total + '</td>' +
+          '<td style="color:var(--green); font-weight:700;">' + s.closed + '</td>' +
+          '<td style="color:var(--orange); font-weight:700;">' + s.open + '</td>' +
+          '<td style="color:var(--red); font-weight:700;">' + (s.neglected > 0 ? s.neglected + ' Alert' : '0') + '</td>' +
+          '<td style="color:var(--muted);">' + lastDate + '</td>' +
+        '</tr>';
+      }).join("");
+    }
+
+    function filterStaffFromMonitor(email) {
+      selectedStaff = email;
+      document.getElementById("dashStaffFilter").value = email;
+      document.getElementById("listStaffFilter").value = email;
+      openCategoryList("all");
     }
 
     function openCategoryList(cat) {
@@ -726,7 +946,8 @@
         open: "Open Enquiries",
         closed: "Closed Enquiries",
         cancelled: "Cancelled Enquiries",
-        due: "Due Today Follow-ups"
+        due: "Due Today Follow-ups",
+        neglected: "Not Called in 2+ Days (Alert)"
       };
       document.getElementById("listCategoryTitle").innerText = titles[cat] || "Enquiries";
       document.getElementById("searchInput").value = "";
@@ -749,12 +970,14 @@
       const q = document.getElementById("searchInput").value.toLowerCase();
       const today = new Date().toISOString().slice(0, 10);
       const isAdmin = isAdminUser();
+      const canManageAll = isManagerOrAdmin();
       const base = getStaffFilteredRecords();
 
       const filtered = base.filter(function(r) {
         if (activeCategory === "open" && (r.Status === "Sale Done" || r.Status === "Not Buying")) return false;
         if (activeCategory === "closed" && r.Status !== "Sale Done") return false;
         if (activeCategory === "cancelled" && r.Status !== "Not Buying") return false;
+        if (activeCategory === "neglected" && !isNeglected2Days(r)) return false;
         if (activeCategory === "due") {
           const nf = formatDateStr(r["Next Followup"]);
           if (!nf || nf > today || r.Status === "Sale Done" || r.Status === "Not Buying") return false;
@@ -775,8 +998,9 @@
         const phone = String(r["Mobile Number"] || "").replace(/\s+/g, "");
         const nf = formatDateStr(r["Next Followup"]);
         const isOverdue = nf && nf < today && r.Status !== "Sale Done" && r.Status !== "Not Buying";
+        const is2DayDelayed = isNeglected2Days(r);
         const owner = String(r.Salesperson || "").toLowerCase().trim();
-        const canEdit = isAdmin || (owner && owner === currentUser);
+        const canEdit = canManageAll || (owner && owner === currentUser);
 
         let pillClass = "p-open";
         if (r.Status === "Buying Soon") pillClass = "p-soon";
@@ -798,7 +1022,10 @@
               '<div class="enq-name">' + (r["Customer Name"] || "-") + ' &bull; <span style="font-weight:500; color:var(--muted); font-size:13px;">' + phone + '</span></div>' +
               '<div class="enq-sub"><b>' + (r.Product || "-") + '</b> &bull; Rs. ' + (r["Quoted Rate"] || "-") + ' (' + (r["Payment Mode"] || "-") + ')</div>' +
             '</div>' +
-            '<span class="pill ' + pillClass + '">' + (r.Status || "Thinking") + '</span>' +
+            '<div style="text-align:right;">' +
+              '<span class="pill ' + pillClass + '">' + (r.Status || "Thinking") + '</span>' +
+              (is2DayDelayed ? '<div style="font-size:10px; color:var(--red); font-weight:800; margin-top:4px;">2+ Days No Call</div>' : '') +
+            '</div>' +
           '</div>' +
           formatHistoryHtml(r["Customer Remark"]) +
           '<div class="enq-foot">' +
@@ -932,7 +1159,7 @@
           }
           localStorage.setItem("gs_cached_records", JSON.stringify(allRecords));
           populateStaffDropdowns();
-          updateDashboardCounts();
+          updateDashboardUI();
           showPage(cameFromList ? "listPage" : "dashboardPage");
         } else {
           alert(json.message);
@@ -951,7 +1178,7 @@
       const backup = allRecords.slice();
       allRecords = allRecords.filter(function(r) { return String(r.ID) !== String(id); });
       localStorage.setItem("gs_cached_records", JSON.stringify(allRecords));
-      updateDashboardCounts();
+      updateDashboardUI();
       renderList();
 
       try {
@@ -963,18 +1190,17 @@
         if (json.status !== "success") {
           alert(json.message);
           allRecords = backup;
-          updateDashboardCounts();
+          updateDashboardUI();
           renderList();
         }
       } catch (err) {
         alert("Error deleting record.");
         allRecords = backup;
-        updateDashboardCounts();
+        updateDashboardUI();
         renderList();
       }
     }
 
-    // MANAGE USERS (LOAD, ADD, ENABLE/DISABLE, REMOVE)
     async function loadStaffList() {
       if (!isAdminUser()) return;
       document.getElementById("staffListContainer").innerHTML = '<div class="empty">Loading users...</div>';
@@ -989,9 +1215,9 @@
         document.getElementById("staffListContainer").innerHTML = '<table><tbody>' + json.staff.map(function(s) {
           const isSelf = String(s.email).toLowerCase().trim() === admin;
           const isDisabled = String(s.status || "Active").toLowerCase() === "disabled";
-          const statusBadge = isDisabled
-            ? '<span class="pill p-lost" style="margin-left:6px;">Disabled</span>'
-            : '<span class="pill p-won" style="margin-left:6px;">Active</span>';
+          const roleTag = isSelf ? '<span class="pill p-soon" style="margin-left:4px;">Admin</span>'
+            : (s.role === "Manager" ? '<span class="pill p-soon" style="margin-left:4px;">Manager</span>' : '<span class="pill" style="background:#e2e8f0; margin-left:4px;">Staff</span>');
+          const statusBadge = isDisabled ? '<span class="pill p-lost" style="margin-left:4px;">Disabled</span>' : '';
 
           const toggleBtn = isDisabled
             ? '<button type="button" class="act-btn enable" onclick="toggleStaff(\'' + s.email + '\', \'Active\')">Enable</button>'
@@ -999,7 +1225,7 @@
 
           return '<tr>' +
             '<td>' +
-              '<b>' + (s.name || s.email.split("@")[0]) + '</b>' + (isSelf ? ' (Admin)' : statusBadge) +
+              '<b>' + (s.name || s.email.split("@")[0]) + '</b>' + roleTag + statusBadge +
               '<br><span style="font-size:11px; color:var(--muted);">' + s.email + ' &bull; PIN: ' + s.pin + '</span>' +
             '</td>' +
             '<td style="text-align:right;">' +
@@ -1017,6 +1243,7 @@
       const staffName = document.getElementById("newStaffName").value.trim();
       const staffEmail = document.getElementById("newStaffEmail").value.trim().toLowerCase();
       const staffPin = document.getElementById("newStaffPin").value.trim();
+      const staffRole = document.getElementById("newStaffRole").value;
       if (!staffEmail || !staffEmail.includes("@") || !staffPin) {
         alert("Please enter valid Email and PIN.");
         return;
@@ -1034,7 +1261,8 @@
             userPin: currentPin,
             staffName: staffName,
             staffEmail: staffEmail,
-            staffPin: staffPin
+            staffPin: staffPin,
+            staffRole: staffRole
           })
         });
         const json = await res.json();
@@ -1043,6 +1271,7 @@
           document.getElementById("newStaffName").value = "";
           document.getElementById("newStaffEmail").value = "";
           document.getElementById("newStaffPin").value = "";
+          document.getElementById("newStaffRole").value = "Staff";
           loadStaffList();
         }
       } catch (err) {
