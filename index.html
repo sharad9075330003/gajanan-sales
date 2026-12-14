@@ -50,19 +50,19 @@
     / Header /
     header {
       background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 12px 16px; position: sticky; top: 0; z-index: 40;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 12px 14px; position: sticky; top: 0; z-index: 40;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
     }
-    .brand-name { font-size: 17px; font-weight: 800; color: var(--navy); letter-spacing: -0.3px; }
-    .user-sub { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; text-transform: capitalize; }
+    .brand-name { font-size: 16px; font-weight: 800; color: var(--navy); letter-spacing: -0.3px; }
+    .user-sub { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; margin-top: 2px; text-transform: capitalize; }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; }
 
-    .top-right-btns { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+    .top-right-btns { display: flex; align-items: center; gap: 5px; margin-left: auto; flex-wrap: wrap; }
     .hdr-btn {
-      padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--navy); font-size: 12px; font-weight: 600; cursor: pointer;
+      padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--navy); font-size: 11px; font-weight: 600; cursor: pointer;
     }
-    .hdr-btn.add-user { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .hdr-btn.manage-user { background: var(--navy); color: #fff; border-color: var(--navy); }
     .hdr-btn.logout { color: var(--red); background: var(--red-bg); border-color: #fecaca; font-weight: 700; }
 
     .container { max-width: 760px; margin: 0 auto; padding: 16px; }
@@ -129,8 +129,6 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
       padding: 14px 16px; margin-bottom: 10px;
     }
-
-    / Status-wise Card Colors ONLY inside Total Enquiries List /
     .enq-card.card-open {
       background: #fff7ed; border-color: #fed7aa; border-left: 5px solid var(--orange);
     }
@@ -172,19 +170,21 @@
     .enq-meta { font-size: 11px; color: var(--muted); }
     .overdue { color: var(--red); font-weight: 700; }
 
-    .act-group { display: flex; gap: 6px; }
+    .act-group { display: flex; gap: 6px; flex-wrap: wrap; }
     .act-btn {
       padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface);
       font-size: 12px; font-weight: 600; color: var(--text); text-decoration: none; cursor: pointer;
     }
     .act-btn.call { color: var(--cyan); border-color: #bae6fd; background: var(--cyan-bg); }
     .act-btn.wa { color: var(--green); border-color: #bbf7d0; background: var(--green-bg); }
+    .act-btn.enable { color: var(--green); border-color: #bbf7d0; background: var(--green-bg); }
+    .act-btn.disable { color: var(--orange); border-color: #fed7aa; background: var(--orange-bg); }
     .act-btn.del { color: var(--red); border-color: #fecaca; background: var(--red-bg); }
 
     / Full-Page Form Card /
     .form-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      padding: 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); margin-bottom: 14px;
     }
 
     .fab-plus {
@@ -217,9 +217,9 @@
       border-radius: 10px; font-size: 14px; font-weight: 700; margin-top: 12px; cursor: pointer;
     }
     .primary-btn:disabled { opacity: 0.6; }
-    .empty { text-align: center; padding: 36px 12px; color: var(--muted); font-size: 13px; }
+    .empty { text-align: center; padding: 30px 12px; color: var(--muted); font-size: 13px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-    td { padding: 8px 4px; border-bottom: 1px solid var(--border); }
+    td { padding: 10px 4px; border-bottom: 1px solid var(--border); vertical-align: middle; }
   </style>
 </head>
 <body>
@@ -248,7 +248,9 @@
         <div class="user-sub"><span class="status-dot" id="statusDot"></span> <span id="userLabel">Staff</span> &bull; <span id="syncLabel">Live</span></div>
       </div>
       <div class="top-right-btns">
-        <button type="button" class="hdr-btn add-user" id="addUserBtn" style="display:none;" onclick="showPage('addUserPage')">Add User</button>
+        <!-- Admin-only Manage User button -->
+        <button type="button" class="hdr-btn manage-user" id="manageUserBtn" style="display:none;" onclick="showPage('manageUserPage')">Manage User</button>
+        <button type="button" class="hdr-btn" onclick="openChangePinPage()">Change PIN</button>
         <button type="button" class="hdr-btn" onclick="syncNow(false)">Sync</button>
         <button type="button" class="hdr-btn logout" onclick="logout()">Logout</button>
       </div>
@@ -368,14 +370,15 @@
         </div>
       </div>
 
-      <!-- PAGE 4: FULL-PAGE ADD USER (ADMIN ONLY) -->
-      <div id="addUserPage" class="app-page" style="display:none;">
+      <!-- PAGE 4: FULL-PAGE MANAGE USER (ADD + ENABLE / DISABLE + REMOVE) -->
+      <div id="manageUserPage" class="app-page" style="display:none;">
         <div class="page-nav">
           <button type="button" class="back-btn" onclick="showPage('dashboardPage')">&larr; Back to Dashboard</button>
-          <h3 class="page-title">Add / Manage Users</h3>
+          <h3 class="page-title">Manage Users</h3>
         </div>
 
         <div class="form-card">
+          <div style="font-size:13px; font-weight:700; color:var(--navy); margin-bottom:6px;">Add New User / Reset PIN</div>
           <label>Staff Name</label>
           <input type="text" id="newStaffName" placeholder="e.g. Rohit" />
           <label>Staff Gmail ID *</label>
@@ -383,9 +386,34 @@
           <label>4-Digit PIN *</label>
           <input type="text" id="newStaffPin" maxlength="6" inputmode="numeric" placeholder="e.g. 4589" />
           <button type="button" class="primary-btn" id="addStaffBtn" onclick="addOrUpdateStaff()">Save User</button>
+        </div>
 
-          <div style="margin-top:20px; font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase;">Authorized Users</div>
-          <div id="staffListContainer"><div class="empty">Loading...</div></div>
+        <div class="form-card">
+          <div style="font-size:13px; font-weight:700; color:var(--navy); margin-bottom:6px;">Existing Users (Enable / Disable Access)</div>
+          <div id="staffListContainer"><div class="empty">Loading users...</div></div>
+        </div>
+      </div>
+
+      <!-- PAGE 5: FULL-PAGE SELF CHANGE PIN -->
+      <div id="changePinPage" class="app-page" style="display:none;">
+        <div class="page-nav">
+          <button type="button" class="back-btn" onclick="showPage('dashboardPage')">&larr; Back to Dashboard</button>
+          <h3 class="page-title">Change My PIN</h3>
+        </div>
+
+        <div class="form-card">
+          <p style="font-size:13px; color:var(--muted); margin-top:0;">Logged in as: <b id="pinChangeEmailLabel" style="color:var(--navy);"></b></p>
+
+          <label>Current PIN *</label>
+          <input type="password" id="oldPinInput" maxlength="6" inputmode="numeric" placeholder="Enter your current PIN" />
+
+          <label>New PIN (4 to 6 Digits) *</label>
+          <input type="password" id="newPinInput" maxlength="6" inputmode="numeric" placeholder="Enter new PIN" />
+
+          <label>Confirm New PIN *</label>
+          <input type="password" id="confirmPinInput" maxlength="6" inputmode="numeric" placeholder="Re-enter new PIN" />
+
+          <button type="button" class="primary-btn" id="updatePinBtn" onclick="submitPinChange()">Update My PIN</button>
         </div>
       </div>
 
@@ -398,7 +426,7 @@
 
   <script>
     // ====== IMPORTANT: फक्त खालील API_URL मध्ये तुमची लिंक टाका ======
-    const API_URL = "https://script.google.com/macros/s/AKfycbzIptBPOtSTeJtm1ESvux-RxUKvcPU6ukWR3LgdujhFaOQsMo_acqvx-Vww0AIYtTer/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbxoaiRnrj-prtj0x_vHK3BwCZMqlGGhDxbyHluqEINm_SMyD8gdR_34vtyq5GkB49oC/exec";
     const ADMIN_EMAIL = "gajananelect@gmail.com";
     // ===============================================================
 
@@ -449,12 +477,12 @@
       document.getElementById("loginPage").style.display = "none";
       document.getElementById("appShell").style.display = "block";
       document.getElementById("userLabel").innerText = currentUser.split("@")[0];
-      document.getElementById("addUserBtn").style.display = isAdminUser() ? "inline-block" : "none";
+      document.getElementById("manageUserBtn").style.display = isAdminUser() ? "inline-block" : "none";
       showPage("dashboardPage");
     }
 
     function showPage(pageId) {
-      if (pageId === "addUserPage" && !isAdminUser()) return;
+      if (pageId === "manageUserPage" && !isAdminUser()) return;
 
       document.querySelectorAll(".app-page").forEach(function(p) {
         p.style.display = "none";
@@ -466,8 +494,67 @@
 
       if (pageId === "dashboardPage") updateDashboardCounts();
       if (pageId === "listPage") renderList();
-      if (pageId === "addUserPage") loadStaffList();
+      if (pageId === "manageUserPage") loadStaffList();
       window.scrollTo(0, 0);
+    }
+
+    function openChangePinPage() {
+      document.getElementById("pinChangeEmailLabel").innerText = currentUser;
+      document.getElementById("oldPinInput").value = "";
+      document.getElementById("newPinInput").value = "";
+      document.getElementById("confirmPinInput").value = "";
+      showPage("changePinPage");
+    }
+
+    async function submitPinChange() {
+      const oldPin = document.getElementById("oldPinInput").value.trim();
+      const newPin = document.getElementById("newPinInput").value.trim();
+      const confirmPin = document.getElementById("confirmPinInput").value.trim();
+
+      if (!oldPin || !newPin || !confirmPin) {
+        alert("Please fill all three PIN fields.");
+        return;
+      }
+      if (oldPin !== currentPin) {
+        alert("Current PIN does not match.");
+        return;
+      }
+      if (newPin.length < 4) {
+        alert("New PIN must be at least 4 digits.");
+        return;
+      }
+      if (newPin !== confirmPin) {
+        alert("New PIN and Confirm PIN do not match.");
+        return;
+      }
+
+      const btn = document.getElementById("updatePinBtn");
+      btn.disabled = true;
+      btn.innerText = "Updating...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "changePin",
+            userEmail: currentUser,
+            userPin: oldPin,
+            newPin: newPin
+          })
+        });
+        const json = await res.json();
+        alert(json.message);
+        if (json.status === "success") {
+          currentPin = newPin;
+          localStorage.setItem("gs_user_pin", newPin);
+          showPage("dashboardPage");
+        }
+      } catch (err) {
+        alert("Error updating PIN. Try again.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Update My PIN";
+      }
     }
 
     async function fastLogin() {
@@ -504,7 +591,7 @@
           populateStaffDropdowns();
           updateDashboardCounts();
         } else {
-          errEl.innerText = "Invalid Email ID or Security PIN.";
+          errEl.innerText = json.message || "Invalid Email ID or Security PIN.";
         }
       } catch (err) {
         errEl.innerText = "Network error. Check API URL.";
@@ -521,7 +608,7 @@
       currentUser = "";
       currentPin = "";
       selectedStaff = "";
-      document.getElementById("addUserBtn").style.display = "none";
+      document.getElementById("manageUserBtn").style.display = "none";
       showLoginOnly();
     }
 
@@ -541,6 +628,7 @@
         const res = await fetch(API_URL + "?mode=enquiries&userEmail=" + encodeURIComponent(currentUser) + "&userPin=" + encodeURIComponent(currentPin));
         const json = await res.json();
         if (json.status === "error") {
+          alert(json.message);
           forceLogout();
           return;
         }
@@ -695,7 +783,6 @@
         else if (r.Status === "Sale Done") pillClass = "p-won";
         else if (r.Status === "Not Buying") pillClass = "p-lost";
 
-        // Apply status-wise card color ONLY when viewing Total Enquiries ('all')
         let cardColorClass = "";
         if (activeCategory === "all") {
           if (r.Status === "Sale Done") cardColorClass = " card-closed";
@@ -887,6 +974,7 @@
       }
     }
 
+    // MANAGE USERS (LOAD, ADD, ENABLE/DISABLE, REMOVE)
     async function loadStaffList() {
       if (!isAdminUser()) return;
       document.getElementById("staffListContainer").innerHTML = '<div class="empty">Loading users...</div>';
@@ -900,9 +988,23 @@
         const admin = ADMIN_EMAIL.toLowerCase().trim();
         document.getElementById("staffListContainer").innerHTML = '<table><tbody>' + json.staff.map(function(s) {
           const isSelf = String(s.email).toLowerCase().trim() === admin;
+          const isDisabled = String(s.status || "Active").toLowerCase() === "disabled";
+          const statusBadge = isDisabled
+            ? '<span class="pill p-lost" style="margin-left:6px;">Disabled</span>'
+            : '<span class="pill p-won" style="margin-left:6px;">Active</span>';
+
+          const toggleBtn = isDisabled
+            ? '<button type="button" class="act-btn enable" onclick="toggleStaff(\'' + s.email + '\', \'Active\')">Enable</button>'
+            : '<button type="button" class="act-btn disable" onclick="toggleStaff(\'' + s.email + '\', \'Disabled\')">Disable</button>';
+
           return '<tr>' +
-            '<td><b>' + (s.name || s.email.split("@")[0]) + '</b>' + (isSelf ? ' (Admin)' : '') + '<br><span style="font-size:11px; color:var(--muted);">' + s.email + ' &bull; PIN: ' + s.pin + '</span></td>' +
-            '<td style="text-align:right;">' + (!isSelf ? '<button type="button" class="act-btn del" onclick="removeStaff(\'' + s.email + '\')">Remove</button>' : '') + '</td>' +
+            '<td>' +
+              '<b>' + (s.name || s.email.split("@")[0]) + '</b>' + (isSelf ? ' (Admin)' : statusBadge) +
+              '<br><span style="font-size:11px; color:var(--muted);">' + s.email + ' &bull; PIN: ' + s.pin + '</span>' +
+            '</td>' +
+            '<td style="text-align:right;">' +
+              (!isSelf ? '<div class="act-group" style="justify-content:flex-end;">' + toggleBtn + '<button type="button" class="act-btn del" onclick="removeStaff(\'' + s.email + '\')">Remove</button></div>' : '') +
+            '</td>' +
           '</tr>';
         }).join("") + '</tbody></table>';
       } catch (err) {
@@ -951,9 +1053,30 @@
       }
     }
 
+    async function toggleStaff(email, newStatus) {
+      if (!isAdminUser()) return;
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "toggleStaffStatus",
+            userEmail: currentUser,
+            userPin: currentPin,
+            staffEmail: email,
+            newStatus: newStatus
+          })
+        });
+        const json = await res.json();
+        alert(json.message);
+        if (json.status === "success") loadStaffList();
+      } catch (err) {
+        alert("Error updating user status.");
+      }
+    }
+
     async function removeStaff(email) {
       if (!isAdminUser()) return;
-      if (!confirm("Remove " + email + "?")) return;
+      if (!confirm("Permanently remove " + email + "?")) return;
       try {
         const res = await fetch(API_URL, {
           method: "POST",
