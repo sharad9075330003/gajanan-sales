@@ -186,6 +186,7 @@
     }
     .act-btn.call { color: var(--cyan); border-color: #bae6fd; background: var(--cyan-bg); }
     .act-btn.wa { color: var(--green); border-color: #bbf7d0; background: var(--green-bg); }
+    .act-btn.assign { color: #7c3aed; border-color: #ddd6fe; background: #f5f3ff; }
     .act-btn.enable { color: var(--green); border-color: #bbf7d0; background: var(--green-bg); }
     .act-btn.disable { color: var(--orange); border-color: #fed7aa; background: var(--orange-bg); }
     .act-btn.del { color: var(--red); border-color: #fecaca; background: var(--red-bg); }
@@ -193,6 +194,11 @@
     .form-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       padding: 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); margin-bottom: 14px;
+    }
+
+    .assign-box {
+      background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 10px;
+      padding: 10px 12px; margin-top: 10px;
     }
 
     .profile-hero { text-align: center; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
@@ -236,6 +242,10 @@
       width: 100%; padding: 12px; background: var(--navy); color: #fff; border: none;
       border-radius: 10px; font-size: 14px; font-weight: 700; margin-top: 12px; cursor: pointer;
     }
+    .wa-share-btn {
+      width: 100%; padding: 12px; background: var(--green); color: #fff; border: none;
+      border-radius: 10px; font-size: 14px; font-weight: 700; margin-top: 10px; cursor: pointer;
+    }
     .danger-btn {
       width: 100%; padding: 12px; background: var(--red-bg); color: var(--red); border: 1px solid #fecaca;
       border-radius: 10px; font-size: 14px; font-weight: 700; margin-top: 10px; cursor: pointer;
@@ -264,7 +274,7 @@
     <div class="login-copy">&copy; Gajanan Sales. All rights reserved.</div>
   </div>
 
-  <!-- MAIN APP SHELL (Strictly hidden until logged in) -->
+  <!-- MAIN APP SHELL -->
   <div id="appShell" style="display:none;" hidden>
     <header>
       <div>
@@ -293,6 +303,7 @@
           </select>
         </div>
 
+        <!-- 2+ Days Alert: Visible ONLY to Manager & Admin -->
         <div class="neglected-strip" id="neglectedAlertStrip" style="display:none;" onclick="openCategoryList('neglected')">
           <span id="neglectedAlertText">0 Enquiries Not Called in 2+ Days!</span>
           <span>Check Now &rarr;</span>
@@ -329,6 +340,7 @@
           </div>
         </div>
 
+        <!-- Manager & Admin Team Monitor -->
         <div class="monitor-card" id="managerMonitorBox" style="display:none;">
           <div class="monitor-head">
             <h4>Staff Activity Monitor</h4>
@@ -369,7 +381,7 @@
         <div id="listContainer"></div>
       </div>
 
-      <!-- PAGE 3: FULL-PAGE ADD / EDIT ENQUIRY FORM -->
+      <!-- PAGE 3: FULL-PAGE ADD / EDIT / ASSIGN ENQUIRY FORM -->
       <div id="enquiryFormPage" class="app-page" style="display:none;">
         <div class="page-nav">
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -402,7 +414,7 @@
           </div>
 
           <label id="remarkLabel">Today's Follow-up Remark</label>
-          <textarea id="custRemark" rows="2" placeholder="Enter customer response..."></textarea>
+          <textarea id="custRemark" rows="2" placeholder="Enter customer response or product query..."></textarea>
 
           <div id="modalHistoryWrap" style="display:none; margin-top:8px;">
             <label>Previous Follow-up &amp; Status History</label>
@@ -418,6 +430,13 @@
             <div class="chip selected" onclick="selectChip('statusGroup', this)">Thinking</div>
             <div class="chip" onclick="selectChip('statusGroup', this)">Sale Done</div>
             <div class="chip" onclick="selectChip('statusGroup', this)">Not Buying</div>
+          </div>
+
+          <!-- Assign Enquiry to Another Staff Member & Notify via WhatsApp -->
+          <div class="assign-box">
+            <label style="margin-top:0; color:var(--navy);">Assign To Staff (Optional — Notify on WhatsApp)</label>
+            <select id="assignStaffSelect" class="form-select" style="margin-bottom:4px;"></select>
+            <div style="font-size:11px; color:var(--muted);">If you don't know product details, select another staff member above. When saved, WhatsApp will open to notify them instantly.</div>
           </div>
 
           <button type="button" class="primary-btn" id="saveBtn" onclick="submitForm()">Save Enquiry</button>
@@ -437,11 +456,13 @@
           <input type="text" id="newStaffName" placeholder="e.g. Rohit" />
           <label>Staff Gmail ID *</label>
           <input type="email" id="newStaffEmail" placeholder="e.g. rohit@gmail.com" />
+          <label>Staff WhatsApp Mobile Number (for Enquiry Alerts)</label>
+          <input type="tel" id="newStaffMobile" maxlength="10" placeholder="e.g. 9876543210" />
           <label>4-Digit PIN *</label>
           <input type="text" id="newStaffPin" maxlength="6" inputmode="numeric" placeholder="e.g. 4589" />
           <label>Role / Access Level *</label>
           <select id="newStaffRole" class="form-select">
-            <option value="Staff">Staff (Own entries only)</option>
+            <option value="Staff">Staff (Own entries + Assign to others)</option>
             <option value="Manager">Manager (Monitor all + Edit all + 2-day Alerts)</option>
           </select>
           <button type="button" class="primary-btn" id="addStaffBtn" onclick="addOrUpdateStaff()">Save User</button>
@@ -494,12 +515,13 @@
   </div>
 
   <script>
-    // ====== IMPORTANT: फक्त खालील API_URL मध्ये तुमची लिंक टाका ======
-    const API_URL = "https://script.google.com/macros/s/AKfycbypuOE3y6CCSX94pge8xpFMUWW1WLyG9MpBxKe12F43XfXvKEqRGEl50y09khQIC9oG/exec";
+    // ====== IMPORTANT:  ======
+    const API_URL = "https://script.google.com/macros/s/AKfycbzR2u28HBhseI-YlZ9UXCOkSeLjswevGIQH_PVnaVUNiokBudFSPm1TPApG1e3Efc30/exec";
     const ADMIN_EMAIL = "gajananelect@gmail.com";
     // ===============================================================
 
     let allRecords = [];
+    let staffDirectory = [];
     let selectedStaff = "";
     let activeCategory = "all";
     let cameFromList = false;
@@ -528,6 +550,10 @@
       } else {
         enterApp();
         const cached = localStorage.getItem("gs_cached_records");
+        const cachedDir = localStorage.getItem("gs_cached_dir");
+        if (cachedDir) {
+          try { staffDirectory = JSON.parse(cachedDir); } catch (e) {}
+        }
         if (cached) {
           try {
             allRecords = JSON.parse(cached);
@@ -715,9 +741,11 @@
           currentUser = email;
           currentPin = pin;
           currentRole = json.role || (email === ADMIN_EMAIL.toLowerCase().trim() ? "Admin" : "Staff");
+          staffDirectory = json.directory || [];
           localStorage.setItem("gs_user_email", currentUser);
           localStorage.setItem("gs_user_pin", currentPin);
           localStorage.setItem("gs_user_role", currentRole);
+          localStorage.setItem("gs_cached_dir", JSON.stringify(staffDirectory));
           allRecords = (json.data || []).reverse();
           localStorage.setItem("gs_cached_records", JSON.stringify(allRecords));
           enterApp();
@@ -739,6 +767,7 @@
       localStorage.removeItem("gs_user_pin");
       localStorage.removeItem("gs_user_role");
       localStorage.removeItem("gs_cached_records");
+      localStorage.removeItem("gs_cached_dir");
       currentUser = "";
       currentPin = "";
       currentRole = "Staff";
@@ -773,6 +802,10 @@
           document.getElementById("roleBadge").innerText = isAdminUser() ? "Admin" : currentRole;
           document.getElementById("managerMonitorBox").style.display = isManagerOrAdmin() ? "block" : "none";
         }
+        if (json.directory) {
+          staffDirectory = json.directory;
+          localStorage.setItem("gs_cached_dir", JSON.stringify(staffDirectory));
+        }
         allRecords = (json.data || []).reverse();
         localStorage.setItem("gs_cached_records", JSON.stringify(allRecords));
         populateStaffDropdowns();
@@ -788,6 +821,9 @@
 
     function populateStaffDropdowns() {
       const staffSet = new Set();
+      staffDirectory.forEach(function(s) {
+        if (s.email) staffSet.add(s.email.toLowerCase().trim());
+      });
       allRecords.forEach(function(r) {
         const em = String(r.Salesperson || "").toLowerCase().trim();
         if (em) staffSet.add(em);
@@ -795,7 +831,8 @@
 
       const optionsHtml = '<option value="">All Staff</option>' +
         Array.from(staffSet).sort().map(function(em) {
-          const label = em.includes("@") ? em.split("@")[0].toUpperCase() : em;
+          const found = staffDirectory.find(function(s) { return s.email === em; });
+          const label = found && found.name ? found.name : (em.includes("@") ? em.split("@")[0].toUpperCase() : em);
           return '<option value="' + em + '">' + label + '</option>';
         }).join("");
 
@@ -803,6 +840,42 @@
       document.getElementById("listStaffFilter").innerHTML = optionsHtml;
       document.getElementById("dashStaffFilter").value = selectedStaff;
       document.getElementById("listStaffFilter").value = selectedStaff;
+    }
+
+    function populateAssignDropdown(selectedEmail) {
+      const sel = document.getElementById("assignStaffSelect");
+      const list = staffDirectory.length ? staffDirectory : [{ email: currentUser, name: currentUser.split("@")[0], mobile: "" }];
+      sel.innerHTML = list.map(function(s) {
+        const em = s.email.toLowerCase().trim();
+        const isMe = (em === currentUser);
+        const label = (s.name || em.split("@")[0]) + (isMe ? " (Me)" : "") + (s.mobile ? " — " + s.mobile : "");
+        return '<option value="' + em + '">' + label + '</option>';
+      }).join("");
+      sel.value = (selectedEmail || currentUser).toLowerCase().trim();
+    }
+
+    function notifyStaffOnWhatsApp(targetEmail, customerName, customerPhone, product, rate, remark) {
+      const staffObj = staffDirectory.find(function(s) { return s.email.toLowerCase().trim() === targetEmail.toLowerCase().trim(); });
+      const staffName = staffObj && staffObj.name ? staffObj.name : targetEmail.split("@")[0];
+      const staffMobile = staffObj && staffObj.mobile ? String(staffObj.mobile).replace(/\D/g, "") : "";
+      const senderName = currentUser.split("@")[0];
+
+      const msgText =
+        "*Gajanan Sales — Enquiry Assigned*\n" +
+        "Hello " + staffName + ", " + senderName + " has assigned a customer enquiry to you:\n\n" +
+        "*Customer:* " + customerName + "\n" +
+        "*Mobile:* " + customerPhone + "\n" +
+        "*Product:* " + product + "\n" +
+        "*Quoted Rate:* Rs. " + (rate || "-") + "\n" +
+        (remark ? "*Note:* " + remark + "\n" : "") +
+        "\nPlease follow up with the customer.";
+
+      const encoded = encodeURIComponent(msgText);
+      const waUrl = staffMobile
+        ? ("https://wa.me/91" + staffMobile + "?text=" + encoded)
+        : ("https://wa.me/?text=" + encoded);
+
+      window.open(waUrl, "_blank");
     }
 
     function onDashStaffChange() {
@@ -874,6 +947,7 @@
       document.getElementById("numClosed").innerText = closed;
       document.getElementById("numCancelled").innerText = cancelled;
 
+      // 2+ Days Alert: Shown ONLY to Manager & Admin
       const negStrip = document.getElementById("neglectedAlertStrip");
       if (isManagerOrAdmin() && neglectedCount > 0) {
         negStrip.style.display = "flex";
@@ -919,7 +993,8 @@
       }
 
       tbody.innerHTML = list.map(function(s) {
-        const name = s.email.includes("@") ? s.email.split("@")[0] : s.email;
+        const found = staffDirectory.find(function(d) { return d.email === s.email; });
+        const name = found && found.name ? found.name : (s.email.includes("@") ? s.email.split("@")[0] : s.email);
         const lastDate = s.lastTouch ? new Date(s.lastTouch).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) : "-";
         return '<tr style="cursor:pointer;" onclick="filterStaffFromMonitor(\'' + s.email + '\')">' +
           '<td style="font-weight:700; text-transform:capitalize;">' + name + '</td>' +
@@ -940,6 +1015,7 @@
     }
 
     function openCategoryList(cat) {
+      if (cat === "neglected" && !isManagerOrAdmin()) return;
       activeCategory = cat;
       const titles = {
         all: "Total Enquiries",
@@ -977,7 +1053,7 @@
         if (activeCategory === "open" && (r.Status === "Sale Done" || r.Status === "Not Buying")) return false;
         if (activeCategory === "closed" && r.Status !== "Sale Done") return false;
         if (activeCategory === "cancelled" && r.Status !== "Not Buying") return false;
-        if (activeCategory === "neglected" && !isNeglected2Days(r)) return false;
+        if (activeCategory === "neglected" && (!canManageAll || !isNeglected2Days(r))) return false;
         if (activeCategory === "due") {
           const nf = formatDateStr(r["Next Followup"]);
           if (!nf || nf > today || r.Status === "Sale Done" || r.Status === "Not Buying") return false;
@@ -998,7 +1074,8 @@
         const phone = String(r["Mobile Number"] || "").replace(/\s+/g, "");
         const nf = formatDateStr(r["Next Followup"]);
         const isOverdue = nf && nf < today && r.Status !== "Sale Done" && r.Status !== "Not Buying";
-        const is2DayDelayed = isNeglected2Days(r);
+        // 2+ days badge ONLY visible to Manager & Admin
+        const is2DayDelayed = canManageAll && isNeglected2Days(r);
         const owner = String(r.Salesperson || "").toLowerCase().trim();
         const canEdit = canManageAll || (owner && owner === currentUser);
 
@@ -1031,12 +1108,13 @@
           '<div class="enq-foot">' +
             '<div class="enq-meta">' +
               '<span class="' + (isOverdue ? 'overdue' : '') + '">Next Follow-up: ' + (nf || "None") + '</span> &bull; ' +
-              '<span style="text-transform:capitalize;">' + (owner ? owner.split("@")[0] : "-") + '</span>' +
+              '<span style="text-transform:capitalize;">Assigned: <b>' + (owner ? owner.split("@")[0] : "-") + '</b></span>' +
             '</div>' +
             '<div class="act-group">' +
               '<a class="act-btn call" href="tel:' + phone + '">Call</a>' +
-              '<a class="act-btn wa" href="https://wa.me/91' + phone + '?text=' + waMsg + '" target="_blank">WhatsApp</a>' +
-              (canEdit ? '<button type="button" class="act-btn" onclick="openEditPage(\'' + r.ID + '\')">Follow-up / Edit</button>' : '') +
+              '<a class="act-btn wa" href="https://wa.me/91' + phone + '?text=' + waMsg + '" target="_blank">Customer WA</a>' +
+              (canEdit ? '<button type="button" class="act-btn assign" onclick="openEditPage(\'' + r.ID + '\', true)">Assign / WA</button>' : '') +
+              (canEdit ? '<button type="button" class="act-btn" onclick="openEditPage(\'' + r.ID + '\', false)">Edit</button>' : '') +
               (isAdmin ? '<button type="button" class="act-btn del" onclick="deleteRecord(\'' + r.ID + '\')">Del</button>' : '') +
             '</div>' +
           '</div>' +
@@ -1075,22 +1153,23 @@
       document.getElementById("nextDate").value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
       setChipByValue("payGroup", "Bajaj Finance EMI");
       setChipByValue("statusGroup", "Thinking");
+      populateAssignDropdown(currentUser);
       showPage("enquiryFormPage");
     }
 
-    function openEditPage(id) {
+    function openEditPage(id, focusAssign) {
       const r = allRecords.find(function(item) { return String(item.ID) === String(id); });
       if (!r) return;
       cameFromList = true;
       document.getElementById("backToListBtn").style.display = "inline-block";
-      document.getElementById("formPageTitle").innerText = "Update Follow-up";
+      document.getElementById("formPageTitle").innerText = focusAssign ? "Assign Enquiry to Staff" : "Update Follow-up";
       document.getElementById("editId").value = r.ID;
       document.getElementById("custName").value = r["Customer Name"] || "";
       document.getElementById("custPhone").value = r["Mobile Number"] || "";
       document.getElementById("custProduct").value = r.Product || "";
       document.getElementById("custRate").value = r["Quoted Rate"] || "";
       document.getElementById("custRemark").value = "";
-      document.getElementById("remarkLabel").innerText = "Add Today's Follow-up Remark";
+      document.getElementById("remarkLabel").innerText = "Add Today's Follow-up / Handover Note";
 
       if (r["Customer Remark"]) {
         document.getElementById("modalHistoryWrap").style.display = "block";
@@ -1105,7 +1184,14 @@
       document.getElementById("nextDate").value = formatDateStr(r["Next Followup"]);
       setChipByValue("payGroup", r["Payment Mode"] || "Bajaj Finance EMI");
       setChipByValue("statusGroup", r.Status || "Thinking");
+      populateAssignDropdown(r.Salesperson || currentUser);
       showPage("enquiryFormPage");
+
+      if (focusAssign) {
+        setTimeout(function() {
+          document.getElementById("assignStaffSelect").focus();
+        }, 200);
+      }
     }
 
     async function submitForm() {
@@ -1124,6 +1210,11 @@
       const editId = document.getElementById("editId").value;
       const newRemarkText = document.getElementById("custRemark").value.trim();
       const newStatus = getSelectedChip("statusGroup");
+      const rateVal = document.getElementById("custRate").value;
+      const assignedStaffEmail = document.getElementById("assignStaffSelect").value || currentUser;
+
+      const existingRec = editId ? allRecords.find(function(item) { return String(item.ID) === String(editId); }) : null;
+      const previousOwner = existingRec ? String(existingRec.Salesperson || "").toLowerCase().trim() : currentUser;
 
       const payload = {
         action: editId ? "edit" : "add",
@@ -1133,11 +1224,12 @@
         "Customer Name": name,
         "Mobile Number": phone,
         Product: product,
-        "Quoted Rate": document.getElementById("custRate").value,
+        "Quoted Rate": rateVal,
         "Payment Mode": getSelectedChip("payGroup"),
         "Customer Remark": newRemarkText,
         "Next Followup": document.getElementById("nextDate").value,
-        Status: newStatus
+        Status: newStatus,
+        Salesperson: assignedStaffEmail
       };
 
       try {
@@ -1145,10 +1237,10 @@
         const json = await res.json();
         if (json.status === "success") {
           payload["Customer Remark"] = json.fullHistory || newRemarkText;
+          payload.Salesperson = json.salesperson || assignedStaffEmail;
           if (!editId) {
             payload.ID = json.id;
             payload.Date = json.date;
-            payload.Salesperson = currentUser;
             allRecords.unshift(payload);
           } else {
             const idx = allRecords.findIndex(function(item) { return String(item.ID) === String(editId); });
@@ -1160,6 +1252,18 @@
           localStorage.setItem("gs_cached_records", JSON.stringify(allRecords));
           populateStaffDropdowns();
           updateDashboardUI();
+
+          // If assigned to another staff member, open WhatsApp to inform them
+          if (assignedStaffEmail && assignedStaffEmail !== currentUser && assignedStaffEmail !== previousOwner) {
+            if (confirm("Enquiry assigned to " + assignedStaffEmail.split("@")[0].toUpperCase() + "! Send details on WhatsApp now?")) {
+              notifyStaffOnWhatsApp(assignedStaffEmail, name, phone, product, rateVal, newRemarkText);
+            }
+          } else if (!editId && assignedStaffEmail && assignedStaffEmail !== currentUser) {
+            if (confirm("Enquiry assigned to " + assignedStaffEmail.split("@")[0].toUpperCase() + "! Send details on WhatsApp now?")) {
+              notifyStaffOnWhatsApp(assignedStaffEmail, name, phone, product, rateVal, newRemarkText);
+            }
+          }
+
           showPage(cameFromList ? "listPage" : "dashboardPage");
         } else {
           alert(json.message);
@@ -1201,6 +1305,7 @@
       }
     }
 
+    // MANAGE USERS
     async function loadStaffList() {
       if (!isAdminUser()) return;
       document.getElementById("staffListContainer").innerHTML = '<div class="empty">Loading users...</div>';
@@ -1226,7 +1331,7 @@
           return '<tr>' +
             '<td>' +
               '<b>' + (s.name || s.email.split("@")[0]) + '</b>' + roleTag + statusBadge +
-              '<br><span style="font-size:11px; color:var(--muted);">' + s.email + ' &bull; PIN: ' + s.pin + '</span>' +
+              '<br><span style="font-size:11px; color:var(--muted);">' + s.email + ' &bull; PIN: ' + s.pin + (s.mobile ? ' &bull; WA: ' + s.mobile : '') + '</span>' +
             '</td>' +
             '<td style="text-align:right;">' +
               (!isSelf ? '<div class="act-group" style="justify-content:flex-end;">' + toggleBtn + '<button type="button" class="act-btn del" onclick="removeStaff(\'' + s.email + '\')">Remove</button></div>' : '') +
@@ -1242,6 +1347,7 @@
       if (!isAdminUser()) return;
       const staffName = document.getElementById("newStaffName").value.trim();
       const staffEmail = document.getElementById("newStaffEmail").value.trim().toLowerCase();
+      const staffMobile = document.getElementById("newStaffMobile").value.trim();
       const staffPin = document.getElementById("newStaffPin").value.trim();
       const staffRole = document.getElementById("newStaffRole").value;
       if (!staffEmail || !staffEmail.includes("@") || !staffPin) {
@@ -1261,6 +1367,7 @@
             userPin: currentPin,
             staffName: staffName,
             staffEmail: staffEmail,
+            staffMobile: staffMobile,
             staffPin: staffPin,
             staffRole: staffRole
           })
@@ -1270,9 +1377,11 @@
         if (json.status === "success") {
           document.getElementById("newStaffName").value = "";
           document.getElementById("newStaffEmail").value = "";
+          document.getElementById("newStaffMobile").value = "";
           document.getElementById("newStaffPin").value = "";
           document.getElementById("newStaffRole").value = "Staff";
           loadStaffList();
+          syncNow(true);
         }
       } catch (err) {
         alert("Error saving user.");
